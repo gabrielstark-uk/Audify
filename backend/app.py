@@ -35,7 +35,7 @@ from api.speaker_endpoints import speaker_bp
 from api.admin_endpoints import admin_bp, register_default_admin
 from api.environment_filter_endpoints import environment_filter_bp, create_default_environment_filters
 from api.comprehensive_endpoints import comprehensive_bp
-fromapi.transcription_endpoints import transcription_bp
+from api.transcription_endpoints import transcription_bp
 from api.audio_endpoints import audio_bp
 from api.download_endpoints import download_bp
 from api.subscription_endpoints import subscription_bp
