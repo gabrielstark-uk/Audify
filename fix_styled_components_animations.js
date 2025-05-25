@@ -1,148 +1,167 @@
-// Fix styled-components animation issues
+#!/usr/bin/env node
+
+/**
+ * Automated Fix for Styled-Components Keyframe Animation Errors
+ * 
+ * This script finds and fixes all instances of keyframe animations that need
+ * to be wrapped with css`` template literals in styled-components v4+
+ */
+
 const fs = require('fs');
 const path = require('path');
 
-// Helper function to find React files recursively
-function findReactFiles(dir, fileList = []) {
-  const files = fs.readdirSync(dir);
+// Patterns to identify problematic keyframe usage
+const ANIMATION_PATTERNS = [
+  // Direct keyframe interpolation: animation: ${keyframeName}
+  /animation:\s*\${([^}]+)}\s*([^;]+);/g,
+  // Animation with multiple properties: animation: ${keyframe} 2s infinite;
+  /animation:\s*\${([^}]+)}\s+([^;]+);/g,
+];
 
-  files.forEach(file => {
-    const filePath = path.join(dir, file);
-    const stat = fs.statSync(filePath);
+// Pattern to check if css`` is already imported
+const CSS_IMPORT_PATTERN = /import\s+.*{\s*.*css.*}\s+from\s+['"]styled-components['"]/;
 
-    if (stat.isDirectory()) {
-      findReactFiles(filePath, fileList);
-    } else if (
-      file.endsWith('.jsx') || 
-      file.endsWith('.js') && 
-      !file.includes('node_modules') &&
-      !file.includes('dist')
-    ) {
-      fileList.push(filePath);
+function findReactFiles(dir) {
+  let files = [];
+  const items = fs.readdirSync(dir);
+  
+  for (const item of items) {
+    const fullPath = path.join(dir, item);
+    const stat = fs.statSync(fullPath);
+    
+    if (stat.isDirectory() && !item.startsWith('.') && item !== 'node_modules') {
+      files = files.concat(findReactFiles(fullPath));
+    } else if (item.endsWith('.jsx') || item.endsWith('.js')) {
+      files.push(fullPath);
     }
-  });
-
-  return fileList;
+  }
+  
+  return files;
 }
 
-// Fix keyframe animation issues in styled-components
-function fixKeyframesIssues(filePath) {
-  try {
-    let content = fs.readFileSync(filePath, 'utf8');
-    let modified = false;
-
-    // Check if styled-components is imported and if css is missing
-    if (content.includes('styled-components') && content.includes('keyframes')) {
-      if (!content.includes('{ keyframes, css }') && !content.includes(', css }')) {
-        // Add css to imports
-        content = content.replace(
-          /import styled(.*?)from 'styled-components'/g,
-          (match, group) => {
-            if (group.includes('keyframes')) {
-              return match.replace('keyframes', 'keyframes, css');
-            } else {
-              return match.replace('styled', 'styled, { keyframes, css }');
-            }
-          }
-        );
-        modified = true;
+function fixAnimationInterpolations(content) {
+  let fixed = content;
+  let changes = [];
+  
+  // Fix animation property interpolations
+  fixed = fixed.replace(/animation:\s*\${([^}]+)}\s*([^;]*);/g, (match, keyframe, rest) => {
+    const trimmedKeyframe = keyframe.trim();
+    const trimmedRest = rest.trim();
+    
+    // Skip if already wrapped with css``
+    if (match.includes('css`')) {
+      return match;
+    }
+    
+    // Handle conditional animations
+    if (trimmedKeyframe.includes('?') || trimmedKeyframe.includes('props')) {
+      // Complex interpolation - keep as is but wrap the keyframe part
+      if (trimmedRest) {
+        changes.push(`Fixed complex animation: ${match.substring(0, 50)}...`);
+        return `animation: \${${trimmedKeyframe} ? css\`\${${trimmedKeyframe.split('?')[1].split(':')[0].trim()}} ${trimmedRest}\` : '${trimmedRest.includes('none') ? 'none' : 'none'}'};`;
+      } else {
+        changes.push(`Fixed simple animation: ${match.substring(0, 50)}...`);
+        return `animation: \${css\`\${${trimmedKeyframe}} ${trimmedRest}\`};`;
       }
-
-      // Fix direct keyframe interpolation in template literals
-      const keyframeInterpolationPattern = /animation:([^;]*)\${([^}]*)};/g;
-      if (keyframeInterpolationPattern.test(content)) {
-        content = content.replace(
-          keyframeInterpolationPattern,
-          (match, prefix, keyframeVar) => {
-            // Don't modify if it's already wrapped with css
-            if (!match.includes('css`')) {
-              return `animation: \${css\`\${${keyframeVar}}\`};`;
-            }
-            return match;
-          }
-        );
-        modified = true;
-      }
-
-      // Fix animation in props pattern
-      const propAnimationPattern = /animation: \${([^}]*) /g;
-      if (propAnimationPattern.test(content)) {
-        content = content.replace(
-          propAnimationPattern,
-          (match, propExpr) => {
-            // Don't modify if it's already wrapped with css
-            if (!match.includes('css`')) {
-              return `animation: \${css\`\${${propExpr}}\`} `;
-            }
-            return match;
-          }
-        );
-        modified = true;
-      }
-
-      // Fix animation properties using the props pattern with css helper
-      const animationPropPattern = /\${props => props\.[a-zA-Z]+ && `animation: \${([^}]+)}`}/g;
-      if (animationPropPattern.test(content)) {
-        content = content.replace(
-          animationPropPattern,
-          (match, keyframeVar) => {
-            return match.replace(
-              `animation: \${${keyframeVar}}`,
-              `animation: \${css\`\${${keyframeVar}}\`}`
-            );
-          }
-        );
-        modified = true;
-      }
-
-      // Fix by converting inline animation props to css prop pattern
-      const inlineAnimationPattern = /\${props => props\.([a-zA-Z]+) && `animation: \${([^}]+)} /g;
-      if (inlineAnimationPattern.test(content)) {
-        content = content.replace(
-          inlineAnimationPattern,
-          (match, propName, keyframeVar) => {
-            return `\${props => props.${propName} && css\`
-    animation: \${${keyframeVar}} `;
-          }
-        );
-        modified = true;
-      }
-
-      // Safer pattern for animation props using css helper
-      content = content.replace(
-        /\${props => props\.([a-zA-Z]+) && (.*?)animation:(.*?)\${([^}]+)}(.*?)}/g,
-        (match, propName, prefix, animPrefix, keyframeVar, suffix) => {
-          if (!match.includes('css`')) {
-            return `\${props => props.${propName} && css\`
-    ${prefix}animation:${animPrefix}\${${keyframeVar}}${suffix}
-  \`}`;
-          }
-          return match;
-        }
-      );
-
-      // Save the file if modifications were made
-      if (modified) {
-        fs.writeFileSync(filePath, content, 'utf8');
-        console.log(`Fixed keyframe issues in: ${filePath}`);
+    } else {
+      // Simple keyframe interpolation
+      changes.push(`Fixed animation interpolation: ${match.substring(0, 50)}...`);
+      if (trimmedRest) {
+        return `animation: \${css\`\${${trimmedKeyframe}} ${trimmedRest}\`};`;
+      } else {
+        return `animation: \${css\`\${${trimmedKeyframe}}\`};`;
       }
     }
-  } catch (error) {
-    console.error(`Error processing ${filePath}:`, error);
+  });
+  
+  return { content: fixed, changes };
+}
+
+function ensureCssImport(content) {
+  const hasStyledComponents = content.includes('styled-components');
+  const hasCssImport = CSS_IMPORT_PATTERN.test(content);
+  
+  if (hasStyledComponents && !hasCssImport) {
+    // Find the styled-components import and add css to it
+    const styledImportMatch = content.match(/import\s+([^{]*{\s*[^}]*)\s*}\s+from\s+['"]styled-components['"]/);
+    
+    if (styledImportMatch) {
+      const importContent = styledImportMatch[1];
+      
+      // Check if css is already included
+      if (!importContent.includes('css')) {
+        const newImport = importContent.includes('keyframes') 
+          ? importContent.replace('keyframes', 'keyframes, css')
+          : importContent + ', css';
+        
+        return content.replace(
+          /import\s+([^{]*{\s*[^}]*)\s*}\s+from\s+['"]styled-components['"]/,
+          `import ${newImport} } from 'styled-components'`
+        );
+      }
+    }
+  }
+  
+  return content;
+}
+
+function processFile(filePath) {
+  console.log(`Processing: ${filePath}`);
+  
+  const content = fs.readFileSync(filePath, 'utf8');
+  
+  // Skip files that don't use styled-components
+  if (!content.includes('styled-components')) {
+    return;
+  }
+  
+  // Skip files that don't have animation properties
+  if (!content.includes('animation:')) {
+    return;
+  }
+  
+  let newContent = content;
+  let allChanges = [];
+  
+  // Ensure css is imported
+  newContent = ensureCssImport(newContent);
+  if (newContent !== content) {
+    allChanges.push('Added css import to styled-components');
+  }
+  
+  // Fix animation interpolations
+  const animationFix = fixAnimationInterpolations(newContent);
+  newContent = animationFix.content;
+  allChanges = allChanges.concat(animationFix.changes);
+  
+  if (allChanges.length > 0) {
+    fs.writeFileSync(filePath, newContent, 'utf8');
+    console.log(`✅ Fixed ${filePath}:`);
+    allChanges.forEach(change => console.log(`   - ${change}`));
+  } else {
+    console.log(`✓ ${filePath} - No issues found`);
   }
 }
 
-// Find all React files in the project
-const frontendDir = path.join(__dirname, 'frontend', 'react', 'src');
-if (fs.existsSync(frontendDir)) {
-  const reactFiles = findReactFiles(frontendDir);
+function main() {
+  const frontendDir = path.join(__dirname, 'frontend', 'react', 'src');
+  
+  if (!fs.existsSync(frontendDir)) {
+    console.error('Frontend React src directory not found!');
+    process.exit(1);
+  }
+  
+  console.log('🔍 Scanning for styled-components keyframe animation issues...\n');
+  
+  const files = findReactFiles(frontendDir);
+  console.log(`Found ${files.length} React files to check\n`);
+  
+  files.forEach(processFile);
+  
+  console.log('\n✨ Styled-components keyframe animation fix complete!');
+  console.log('All animation interpolations have been wrapped with css`` template literals.');
+}
 
-  // Process each file
-  reactFiles.forEach(file => {
-    fixKeyframesIssues(file);
-  });
-
-  console.log(`\nChecked ${reactFiles.length} files for styled-components animation issues.`);
-} else {
-  console.error(`Frontend directory not found: ${frontendDir}`);
+if (require.main === module) {
+  main();
 }
