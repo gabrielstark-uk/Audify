@@ -897,6 +897,15 @@ const WirelessThreatDetection = () => {
             <MusicButton onClick={() => setSelectedSong('yas_extended')}>
               🌈 Y.A.S Extended by Todrick Hall (7.2GHz)
             </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('wrong_bitch')}>
+              💥 Wrong Bitch by Todrick Hall & Bob (8.1GHz)
+            </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('her')}>
+              👑 Her by Megan Thee Stallion (5.4GHz)
+            </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('bba')}>
+              ✨ BBA by Paris Hilton (4.9GHz)
+            </MusicButton>
           </div>
           {selectedSong && (
             <p style={{ color: '#ffd700', marginTop: '1rem', textAlign: 'center', fontWeight: 'bold' }}>

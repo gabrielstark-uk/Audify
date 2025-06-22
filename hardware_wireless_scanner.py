@@ -64,6 +64,30 @@ class HardwareWirelessScanner:
                 'genre': 'pop',
                 'energy_level': 'intense',
                 'special_effects': 'extended_bass_boost'
+            },
+            'wrong_bitch': {
+                'title': 'Wrong Bitch by Todrick Hall & Bob',
+                'frequency': '8.1GHz',
+                'power_level': 'maximum',
+                'genre': 'pop',
+                'energy_level': 'explosive',
+                'collaboration': 'todrick_bob'
+            },
+            'her': {
+                'title': 'Her by Megan Thee Stallion',
+                'frequency': '5.4GHz',
+                'power_level': 'maximum',
+                'genre': 'hip_hop',
+                'energy_level': 'fierce',
+                'artist_style': 'stallion_signature'
+            },
+            'bba': {
+                'title': 'BBA by Paris Hilton',
+                'frequency': '4.9GHz',
+                'power_level': 'maximum',
+                'genre': 'pop',
+                'energy_level': 'glamorous',
+                'celebrity_factor': 'high'
             }
         }
         self.music_deployment_stats = {
