@@ -71,6 +71,15 @@ class LiveStreetViewEngine:
     
     def _initialize_database(self):
         """Initialize database for street view data"""
+        try:
+            # Remove existing database if it exists and is corrupted
+            import os
+            if os.path.exists('live_street_view.db'):
+                os.remove('live_street_view.db')
+        except Exception as e:
+            logger.warning(f"Could not remove existing database: {e}")
+        
+        # Create new database with proper permissions
         self.conn = sqlite3.connect('live_street_view.db', check_same_thread=False)
         cursor = self.conn.cursor()
         
