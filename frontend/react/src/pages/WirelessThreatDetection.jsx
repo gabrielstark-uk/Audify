@@ -302,15 +302,15 @@ const WirelessThreatDetection = () => {
   const intervalRef = useRef();
 
   const musicArsenal = [
-    { name: "Taylor Swift - Anti-Hero", frequency: "2.4GHz", power: "8.1KW" },
-    { name: "Olivia Rodrigo - vampire", frequency: "3.2GHz", power: "7.8KW" },
-    { name: "Sabrina Carpenter - Feather", frequency: "4.1GHz", power: "9.2KW" },
-    { name: "Tate McRae - greedy", frequency: "5.0GHz", power: "10.5KW" },
-    { name: "Billie Eilish - lovely", frequency: "5.8GHz", power: "11.1KW" },
-    { name: "Ariana Grande - positions", frequency: "6.5GHz", power: "12.3KW" },
-    { name: "Dua Lipa - Physical", frequency: "7.2GHz", power: "13.8KW" },
-    { name: "The Weeknd - Blinding Lights", frequency: "7.8GHz", power: "14.9KW" },
-    { name: "SZA - Kill Bill", frequency: "8.1GHz", power: "15.7KW" }
+    { name: "Nicki Minaj - Super Bass", frequency: "2.4GHz", power: "8.1KW" },
+    { name: "Ariana Grande - Problem", frequency: "3.2GHz", power: "7.8KW" },
+    { name: "Iggy Azalea - Fancy", frequency: "4.1GHz", power: "9.2KW" },
+    { name: "Cardi B - WAP", frequency: "5.0GHz", power: "10.5KW" },
+    { name: "Megan Thee Stallion - Body", frequency: "5.8GHz", power: "11.1KW" },
+    { name: "Doja Cat - Kiss Me More", frequency: "6.5GHz", power: "12.3KW" },
+    { name: "Wrong Bitch by Todrick Hall & Bob", frequency: "7.2GHz", power: "13.8KW" },
+    { name: "Her by Megan Thee Stallion", frequency: "7.8GHz", power: "14.9KW" },
+    { name: "BBA by Paris Hilton", frequency: "8.1GHz", power: "15.7KW" }
   ];
 
   const fetchSystemData = async () => {
