@@ -1,0 +1,103 @@
+{
+  "name": "quantum-security-platform",
+  "version": "2.0.0",
+  "description": "Quantum Security & AI Intelligence Platform with QAI Assistant",
+  "main": "quantum-security-main.js",
+  "author": "Quantum Security Team",
+  "license": "Proprietary",
+  "private": true,
+  "build": {
+    "appId": "com.quantumsecurity.platform",
+    "productName": "Quantum Security Platform",
+    "copyright": "Copyright © 2025 Quantum Security Team",
+    "files": [
+      "quantum-security-main.js",
+      "quantum-preload.js",
+      "index.js",
+      "main.js",
+      "preload.js",
+      "icons/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../",
+        "to": "backend",
+        "filter": [
+          "*.py",
+          "requirements.txt",
+          "ada_*.adb",
+          "ada_*.ads",
+          "qai_*.jl",
+          "qai_*.rs"
+        ]
+      },
+      {
+        "from": "../frontend/react/dist",
+        "to": "frontend/react/dist"
+      }
+    ],
+    "directories": {
+      "buildResources": "icons",
+      "output": "../dist"
+    },
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": ["dmg", "zip"],
+      "icon": "icons/icon.icns",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "darkModeSupport": true,
+      "entitlements": "entitlements.mac.plist",
+      "entitlementsInherit": "entitlements.mac.plist"
+    },
+    "dmg": {
+      "contents": [
+        {
+          "x": 130,
+          "y": 220
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "win": {
+      "target": ["nsis"],
+      "icon": "icons/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "../LICENSE"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Utility",
+      "icon": "icons"
+    }
+  },
+  "scripts": {
+    "start": "electron .",
+    "desktop": "node desktop-launcher.js",
+    "dev": "concurrently \"cd ../frontend/react && npm run dev\" \"cd ../backend && python app.py\" \"wait-on http://localhost:5000 && electron .\"",
+    "build:vite": "cd ../frontend/react && npm run build",
+    "build:electron": "electron-builder",
+    "build": "npm run build:vite && npm run build:electron",
+    "build:mac": "npm run build:vite && electron-builder --mac",
+    "build:win": "npm run build:vite && electron-builder --win",
+    "build:linux": "npm run build:vite && electron-builder --linux"
+  },
+  "dependencies": {
+    "electron-serve": "^1.1.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0",
+    "cross-env": "^7.0.3",
+    "electron": "^35.2.1",
+    "electron-builder": "^24.6.3",
+    "wait-on": "^7.0.1"
+  }
+}

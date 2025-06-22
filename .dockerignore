@@ -1,99 +1,93 @@
-# Exclude large directories and files to reduce container image size
-node_modules/
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
+# Development files
 .git/
 .gitignore
-dist/
+README.md
+*.md
+
+# Node modules and build artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
 build/
-.cache/
-.tmp/
-.temp/
-
-# Exclude unnecessary binaries and executables
-*.exe
-*.dmg
-*.AppImage
-*.deb
-*.tar.gz
-*.zip
-
-# Exclude development and build artifacts
-electron/node_modules/
-frontend/react/node_modules/
-frontend/react/dist/
-backend/temp/
-backend/__pycache__/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 .pythonlibs/
 
-# Exclude large asset directories
-attached_assets/
-cpp_src/
-desktop-app/
-ios-app/
-kotlin-android/
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
 
-# Exclude database files
-*.db
-*.sqlite
-*.sqlite3
+# OS files
+.DS_Store
+Thumbs.db
 
-# Exclude log files
+# Logs
 *.log
 logs/
+quantum_security_core.log
+quantum_security_startup.log
+tech_reference_updates.log
 
-# Exclude temporary files
-/tmp/
-pulse-*
-.replit_outputs/
+# Large language bridge files
+language_bridges/
+core-java/
+cpp_src/
+julia/
+r/
+kotlin-android/
+ios-app/
+electron/
+desktop-app/
+django_backend/
 
-# Exclude language-specific build artifacts
-*.class
-target/
-.gradle/
-gradle/
-gradlew*
+# Large data files
+*.wav
+*.mp3
+*.mp4
+*.avi
+*.mov
+*.mkv
 
-# Exclude documentation and markdown files
-*.md
-docs/
-documentation/
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
 
-# Exclude testing files
-test/
-tests/
-*test*
-*spec*
+# Package lock files (will be regenerated)
+package-lock.json
+yarn.lock
 
-# Exclude Julia packages cache
-julia/.julia/
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
-# Exclude R packages
-.Rproj.user/
-.RData
-.Rhistory
-
-# Exclude large binaries
-*.so
-*.dll
-*.dylib
-
-# Exclude Cargo build artifacts
-target/
-Cargo.lock
-
-# Exclude Maven artifacts
-.m2/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
-dependency-reduced-pom.xml
-
-# Exclude deployment artifacts
-deployment/build/
-deployment/dist/
+# Deployment artifacts
+deployment/
 hostingbuild.image_tag
