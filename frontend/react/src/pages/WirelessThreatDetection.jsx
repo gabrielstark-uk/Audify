@@ -302,15 +302,15 @@ const WirelessThreatDetection = () => {
   const intervalRef = useRef();
 
   const musicArsenal = [
-    { name: "Nicki Minaj - Super Bass", frequency: "2.4GHz", power: "8.1KW" },
-    { name: "Ariana Grande - Problem", frequency: "3.2GHz", power: "7.8KW" },
-    { name: "Iggy Azalea - Fancy", frequency: "4.1GHz", power: "9.2KW" },
-    { name: "Cardi B - WAP", frequency: "5.0GHz", power: "10.5KW" },
-    { name: "Megan Thee Stallion - Body", frequency: "5.8GHz", power: "11.1KW" },
-    { name: "Doja Cat - Kiss Me More", frequency: "6.5GHz", power: "12.3KW" },
-    { name: "Wrong Bitch by Todrick Hall & Bob", frequency: "7.2GHz", power: "13.8KW" },
-    { name: "Her by Megan Thee Stallion", frequency: "7.8GHz", power: "14.9KW" },
-    { name: "BBA by Paris Hilton", frequency: "8.1GHz", power: "15.7KW" }
+    { name: "Barbie Girl by Aqua", frequency: "2.4GHz", power: "8.1KW" },
+    { name: "BBA by Paris Hilton", frequency: "4.9GHz", power: "9.8KW" },
+    { name: "Thot Shit by Megan Thee Stallion", frequency: "5.0GHz", power: "10.0KW" },
+    { name: "Her by Megan Thee Stallion", frequency: "5.4GHz", power: "10.8KW" },
+    { name: "You Ain't Shit by Todrick Hall", frequency: "5.8GHz", power: "11.6KW" },
+    { name: "Been Like This by Meghan Trainor", frequency: "6.0GHz", power: "12.0KW" },
+    { name: "Y.A.S Extended by Todrick Hall", frequency: "7.2GHz", power: "14.4KW" },
+    { name: "Wrong Bitch by Todrick Hall & Bob", frequency: "8.1GHz", power: "16.2KW" },
+    { name: "WAP by Cardi B", frequency: "Dual-Band", power: "12.5KW" }
   ];
 
   const fetchSystemData = async () => {
