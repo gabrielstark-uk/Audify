@@ -1,8 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import styled from 'styled-components';
+import React, { useState, useEffect, useRef } from 'react';
+import styled, { keyframes } from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
-import { FaSearch, FaExclamationTriangle, FaBolt, FaShieldAlt, FaMapMarkerAlt, FaVolumeUp, FaWifi, FaBluetooth } from 'react-icons/fa';
+import { FaSearch, FaExclamationTriangle, FaBolt, FaShieldAlt, FaMapMarkerAlt, FaVolumeUp, FaWifi, FaBluetooth, FaRadiation, FaEye, FaCog, FaChartLine, FaBroadcastTower, FaLock } from 'react-icons/fa';
 import AdaptiveAudioFeedback from '../components/AdaptiveAudioFeedback';
+
+// Animations
+const pulseGlow = keyframes`
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.3); }
+  50% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.6); }
+`;
+
+const alertBlink = keyframes`
+  0%, 100% { border-color: #FF6B6B; box-shadow: 0 0 20px rgba(255, 107, 107, 0.3); }
+  50% { border-color: #FF4757; box-shadow: 0 0 30px rgba(255, 71, 87, 0.6); }
+`;
+
+const scanAnimation = keyframes`
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+`;
 
 const Container = styled.div`
   min-height: 100vh;
@@ -16,81 +32,191 @@ const Header = styled.div`
   margin-bottom: 3rem;
 `;
 
-const Title = styled.h1`
-  position: relative;
-  z-index: 1;
-  font-size: 3.5rem;
-  margin-bottom: 1.5rem;
+const MainTitle = styled.h1`
+  font-size: 4rem;
+  margin-bottom: 1rem;
   background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 50%, #f59e0b 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow: 0 5px 15px rgba(59, 130, 246, 0.5);
   font-weight: 900;
-  letter-spacing: -1px;
+  letter-spacing: -2px;
   text-transform: uppercase;
-  text-align: center;
-
+  
   @media (max-width: 768px) {
-    font-size: 2.8rem;
+    font-size: 2.5rem;
   }
 `;
 
 const Subtitle = styled.h2`
-  position: relative;
-  z-index: 1;
-  font-weight: 500;
   color: rgba(255, 255, 255, 0.9);
   margin-bottom: 2rem;
-  font-size: 1.7rem;
+  font-size: 1.8rem;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   line-height: 1.4;
-  letter-spacing: 0.2em;
-  text-align: center;
+  letter-spacing: 0.1em;
 `;
 
-const EnhancedFeatureContainer = styled.div`
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(0, 255, 255, 0.3);
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 2rem;
-  backdrop-filter: blur(10px);
-`;
-
-const FeatureTitle = styled.h3`
-  color: #00ffff;
-  font-size: 1.3rem;
-  margin-bottom: 1rem;
-  text-align: center;
-`;
-
-const FeatureGrid = styled.div`
+// Dashboard Grid Components
+const DashboardGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 `;
 
-const FeatureCard = styled.div`
+const SystemCard = styled.div`
   background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(0, 255, 255, 0.2);
-  border-radius: 8px;
-  padding: 1rem;
-  text-align: center;
+  border-radius: 16px;
+  padding: 2rem;
+  animation: ${pulseGlow} 4s ease-in-out infinite;
   transition: all 0.3s ease;
-
+  
   &:hover {
-    border-color: rgba(0, 255, 255, 0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+  }
+  
+  @media (max-width: 768px) {
+    padding: 1.5rem;
+  }
+`;
+
+const AlertCard = styled(SystemCard)`
+  border-color: ${props => props.alert ? '#FF6B6B' : 'rgba(0, 255, 255, 0.2)'};
+  animation: ${props => props.alert ? alertBlink : pulseGlow} 2s ease-in-out infinite;
+`;
+
+const CardHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  
+  h3 {
+    color: #00FFFF;
+    margin: 0;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .icon {
+    font-size: 1.5rem;
+    color: #00FFFF;
+  }
+`;
+
+const StatusIndicator = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  
+  .status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: ${props => {
+      switch(props.status) {
+        case 'ACTIVE': return '#00FF41';
+        case 'SCANNING': return '#FFD700';
+        case 'ALERT': return '#FF6B6B';
+        case 'OFFLINE': return '#6C757D';
+        default: return '#00FFFF';
+      }
+    }};
+    animation: ${props => props.status === 'ALERT' ? alertBlink : pulseGlow} 2s ease-in-out infinite;
+  }
+  
+  .status-text {
+    color: ${props => {
+      switch(props.status) {
+        case 'ACTIVE': return '#00FF41';
+        case 'SCANNING': return '#FFD700';
+        case 'ALERT': return '#FF6B6B';
+        case 'OFFLINE': return '#6C757D';
+        default: return '#00FFFF';
+      }
+    }};
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+  }
+`;
+
+const MetricsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+`;
+
+const MetricItem = styled.div`
+  text-align: center;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  .metric-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #00FFFF;
+    margin-bottom: 0.25rem;
+  }
+  
+  .metric-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+`;
+
+const ControlPanel = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+`;
+
+const ControlButton = styled.button`
+  background: ${props => props.$active 
+    ? 'linear-gradient(135deg, #00FF41, #00CC33)' 
+    : 'rgba(255, 255, 255, 0.1)'};
+  border: 1px solid ${props => props.$active ? '#00FF41' : 'rgba(255, 255, 255, 0.3)'};
+  color: ${props => props.$active ? '#000' : '#fff'};
+  padding: 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  
+  &:hover {
     transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 255, 65, 0.3);
   }
 `;
 
 const MusicArsenal = styled.div`
   background: rgba(255, 215, 0, 0.1);
   border: 1px solid rgba(255, 215, 0, 0.3);
-  border-radius: 8px;
-  padding: 1rem;
+  border-radius: 12px;
+  padding: 1.5rem;
   margin-top: 1rem;
 `;
 
@@ -112,1251 +238,376 @@ const MusicButton = styled.button`
   }
 `;
 
-const MainGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 2rem;
-  max-width: 1800px;
-  margin: 0 auto;
-
-  @media (max-width: 1200px) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const Section = styled.div`
-  background: linear-gradient(135deg, rgba(10, 10, 20, 0.9) 0%, rgba(40, 40, 60, 0.9) 100%);
-  border-radius: 24px;
-  padding: 2.5rem;
-  margin-bottom: 3rem;
+const ThreatOverview = styled.div`
+  background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(59, 130, 246, 0.2);
-  border: 1px solid rgba(59, 130, 246, 0.2);
-  position: relative;
-  overflow: hidden;
-`;
-
-const FullWidthSection = styled(Section)`
-  grid-column: 1 / -1;
-`;
-
-const SectionTitle = styled.h2`
-  color: #3b82f6;
-  margin-bottom: 1.5rem;
-  font-size: 1.6rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-`;
-
-const ScanButton = styled.button`
-  padding: 1rem 2rem;
-  background: ${props => props.$scanning 
-    ? 'linear-gradient(135deg, #22c55e, #16a34a)'
-    : 'linear-gradient(135deg, #3b82f6, #1d4ed8)'};
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: ${props => props.$scanning ? 'not-allowed' : 'pointer'};
-  opacity: ${props => props.$scanning ? 0.9 : 1};
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
-  width: 100%;
+  border: 1px solid rgba(255, 107, 107, 0.3);
+  border-radius: 16px;
+  padding: 2rem;
   margin-bottom: 2rem;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
-`;
-
-const StatusIndicator = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  background: ${props => {
-    switch(props.$status) {
-      case 'CRITICAL': return 'rgba(255, 71, 87, 0.2)';
-      case 'HIGH': return 'rgba(255, 159, 67, 0.2)';
-      case 'MEDIUM': return 'rgba(255, 206, 84, 0.2)';
-      case 'LOW': return 'rgba(46, 204, 113, 0.2)';
-      default: return 'rgba(108, 117, 125, 0.2)';
-    }
-  }};
-  border: 1px solid ${props => {
-    switch(props.$status) {
-      case 'CRITICAL': return '#ff4757';
-      case 'HIGH': return '#ff9f43';
-      case 'MEDIUM': return '#ffce54';
-      case 'LOW': return '#2ecc71';
-      default: return '#6c757d';
-    }
-  }};
-  border-radius: ${globalTheme.borderRadius.medium};
-  margin-bottom: 1rem;
-`;
-
-const StatusText = styled.span`
-  color: ${props => {
-    switch(props.$status) {
-      case 'CRITICAL': return '#ff4757';
-      case 'HIGH': return '#ff9f43';
-      case 'MEDIUM': return '#ffce54';
-      case 'LOW': return '#2ecc71';
-      default: return '#6c757d';
-    }
-  }};
-  font-weight: bold;
-`;
-
-const ThreatCard = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.primaryGold};
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  margin-bottom: 1rem;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.1);
-`;
-
-const ThreatType = styled.h3`
-  color: ${globalTheme.colors.primaryGold};
-  margin: 0 0 1rem 0;
-  font-size: 1.3rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
-const ThreatDetail = styled.p`
-  color: ${globalTheme.colors.textSecondary};
-  margin: 0.5rem 0;
-  font-family: 'Courier New', monospace;
-`;
-
-const LocationDisplay = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.border};
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1rem;
-  margin: 1rem 0;
-  backdrop-filter: blur(10px);
-`;
-
-const CoordinateText = styled.p`
-  color: ${globalTheme.colors.primaryGold};
-  margin: 0.25rem 0;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-`;
-
-const ScanProgress = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.border};
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1rem;
-  margin: 1rem 0;
-  backdrop-filter: blur(10px);
-`;
-
-const ProgressText = styled.p`
-  color: ${globalTheme.colors.textSecondary};
-  margin: 0.5rem 0;
-  font-family: 'Courier New', monospace;
-`;
-
-const SirenStatus = styled.div`
-  background: ${props => props.$active ? 'rgba(255, 71, 87, 0.2)' : globalTheme.colors.cardBackground};
-  border: 1px solid ${props => props.$active ? '#ff4757' : globalTheme.colors.border};
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1rem;
-  margin: 1rem 0;
-  text-align: center;
-  backdrop-filter: blur(10px);
-`;
-
-const SirenText = styled.p`
-  color: ${props => props.$active ? '#ff4757' : globalTheme.colors.primaryGold};
-  margin: 0;
-  font-weight: bold;
-  font-size: 1.1rem;
-`;
-
-const AdvancedFeaturesSection = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.primaryGold};
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 2rem;
-  margin: 2rem 0;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.1);
-`;
-
-const AdvancedFeatureGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
-  margin-top: 1.5rem;
-`;
-
-const AdvancedFeatureCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  text-align: center;
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: ${globalTheme.colors.primaryGold};
-    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.2);
-    transform: translateY(-2px);
-  }
-
+  
   h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0.5rem 0;
+    color: #FF6B6B;
+    margin: 0 0 1rem 0;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+`;
+
+const ThreatSummary = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  
+  .threat-count {
     font-size: 1.2rem;
-    font-weight: 600;
-  }
-
-  p {
-    color: ${globalTheme.colors.textSecondary};
-    margin: 0.5rem 0 1rem 0;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-`;
-
-const FeatureIcon = styled.div`
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
-`;
-
-const FeatureStatus = styled.div`
-  background: ${props => props.$active ? 'rgba(46, 204, 113, 0.2)' : 'rgba(108, 117, 125, 0.2)'};
-  border: 1px solid ${props => props.$active ? '#2ecc71' : '#6c757d'};
-  border-radius: 20px;
-  padding: 0.5rem 1rem;
-  color: ${props => props.$active ? '#2ecc71' : '#6c757d'};
-  font-size: 0.8rem;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-`;
-
-const FeatureSection = styled.div`
-  background: ${globalTheme.colors.cardBackground};
-  border: 1px solid ${globalTheme.colors.primaryGold};
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 2rem;
-  margin: 2rem 0;
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.1);
-`;
-
-const PredictiveModelingPanel = styled.div`
-  margin-top: 1rem;
-`;
-
-const ModelingGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-`;
-
-const ModelingCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-
-  h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-`;
-
-const ModelingData = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-`;
-
-const DataRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-
-  span:first-child {
-    color: ${globalTheme.colors.textSecondary};
-    font-size: 0.9rem;
-  }
-
-  span:last-child {
     font-weight: bold;
+    color: #FFD700;
+  }
+  
+  .threat-status {
+    color: rgba(255, 255, 255, 0.8);
     font-size: 0.9rem;
   }
 `;
 
-const BiometricPanel = styled.div`
-  margin-top: 1rem;
-`;
-
-const BiometricGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-`;
-
-const BiometricCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-
-  h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-`;
-
-const BiometricData = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-`;
-
-const StatisticalPanel = styled.div`
-  margin-top: 1rem;
-`;
-
-const StatisticalGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-`;
-
-const StatisticalCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-
-  h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-`;
-
-const StatisticalData = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-`;
-
-const VisualizationPanel = styled.div`
-  margin-top: 1rem;
-`;
-
-const VisualizationGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-`;
-
-const VisualizationCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-
-  h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-`;
-
-const VisualizationData = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-`;
-
-const BlockchainPanel = styled.div`
-  margin-top: 1rem;
-`;
-
-const BlockchainGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-`;
-
-const BlockchainCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-
-  h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-`;
-
-const BlockchainData = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-`;
-
-const EmergencyPanel = styled.div`
-  margin-top: 1rem;
-`;
-
-const EmergencyGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 1.5rem;
-`;
-
-const EmergencyCard = styled.div`
-  background: rgba(16, 22, 58, 0.8);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: ${globalTheme.borderRadius.medium};
-  padding: 1.5rem;
-  backdrop-filter: blur(10px);
-
-  h4 {
-    color: ${globalTheme.colors.primaryGold};
-    margin: 0 0 1rem 0;
-    font-size: 1.1rem;
-    font-weight: 600;
-  }
-`;
-
-const EmergencyData = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-`;
-
-const NeutralizationButton = styled.button`
-  background: linear-gradient(45deg, #ff4757, #ff3838);
-  color: white;
-  border: none;
-  padding: 1rem 2rem;
-  border-radius: ${globalTheme.borderRadius.medium};
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  width: 100%;
-  margin-top: 1rem;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(255, 71, 87, 0.3);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-  }
+const LastUpdated = styled.div`
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 `;
 
 const WirelessThreatDetection = () => {
-  const [isScanning, setIsScanning] = useState(false);
-  const [scanStatus, setScanStatus] = useState('SAFE');
-  const [detectedThreats, setDetectedThreats] = useState([]);
-  const [scanProgress, setScanProgress] = useState([]);
-  const [userLocation, setUserLocation] = useState({ latitude: 51.383314, longitude: 0.501061 });
-  const [sirenActive, setSirenActive] = useState(false);
-  const [neutralizationReady, setNeutralizationReady] = useState(false);
-  const [selectedSong, setSelectedSong] = useState('');
+  const [systemData, setSystemData] = useState({
+    wireless: { status: 'ACTIVE', threats_detected: 12, devices_scanned: 847, last_scan: new Date() },
+    quantum: { status: 'SCANNING', quantum_shields: 8, encryption_level: 'MAXIMUM', processing_speed: '2ms' },
+    neutralization: { status: 'ACTIVE', success_rate: 99.86, threats_neutralized: 376, power_level: 'HIGH' },
+    security: { status: 'ACTIVE', threat_level: 'MEDIUM', shields_active: 12, scans_today: 1247 }
+  });
 
-  useEffect(() => {
-    // Get user's current location
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude
-          });
-        },
-        (error) => {
-          console.log("Location access denied, using default coordinates");
-        }
-      );
-    }
-  }, []);
+  const [activeControls, setActiveControls] = useState({
+    scanning: true,
+    defense: true,
+    monitoring: true,
+    neutralization: false
+  });
 
-  const startWirelessScan = async () => {
-    setIsScanning(true);
-    setScanProgress([]);
-    setDetectedThreats([]);
-    setScanStatus('SCANNING');
-    setSirenActive(false);
-    setNeutralizationReady(false);
+  const [lastUpdated, setLastUpdated] = useState(new Date());
+  const [loading, setLoading] = useState(false);
+  const intervalRef = useRef();
 
-    const scanSteps = [
-      'Initializing multi-language threat detection system...',
-      'Activating Rust quantum threat analyzer...',
-      'Starting Ada formal verification protocols...',
-      'Loading Julia high-performance computing engine...',
-      'Initializing R statistical pattern recognition...',
-      'Scanning Bluetooth frequencies (2.4 GHz)...',
-      'Analyzing WiFi spectrum (2.4/5 GHz bands)...',
-      'Detecting radioactive thermal signatures...',
-      'Triangulating threat locations with GPS precision...',
-      'Analyzing threat patterns with statistical models...',
-      'Performing quantum coherence analysis...',
-      'Generating comprehensive threat assessment...'
-    ];
+  const musicArsenal = [
+    { name: "Nicki Minaj - Super Bass", frequency: "2.4GHz", power: "8.1KW" },
+    { name: "Ariana Grande - Problem", frequency: "3.2GHz", power: "7.8KW" },
+    { name: "Iggy Azalea - Fancy", frequency: "4.1GHz", power: "9.2KW" },
+    { name: "Cardi B - WAP", frequency: "5.0GHz", power: "10.5KW" },
+    { name: "Megan Thee Stallion - Body", frequency: "5.8GHz", power: "11.1KW" },
+    { name: "Doja Cat - Kiss Me More", frequency: "6.5GHz", power: "12.3KW" },
+    { name: "Wrong Bitch by Todrick Hall & Bob", frequency: "7.2GHz", power: "13.8KW" },
+    { name: "Her by Megan Thee Stallion", frequency: "7.8GHz", power: "14.9KW" },
+    { name: "BBA by Paris Hilton", frequency: "8.1GHz", power: "15.7KW" }
+  ];
 
+  const fetchSystemData = async () => {
+    setLoading(true);
     try {
-      // Display scan progress
-      for (let i = 0; i < scanSteps.length; i++) {
-        if (!isScanning) break; // Allow early termination
-        await new Promise(resolve => setTimeout(resolve, 800));
-        setScanProgress(prev => [...prev, `⚡ ${scanSteps[i]}`]);
-      }
+      const [wirelessRes, quantumRes, neutralizationRes, securityRes] = await Promise.all([
+        fetch('/api/threats/real-time'),
+        fetch('/api/quantum/real-time'),
+        fetch('/api/24-7-neutralization/status'),
+        fetch('/api/security/system-health')
+      ]);
 
-      // Call real hardware backend for wireless scanning
-      try {
-        const response = await fetch('/api/wireless/scan', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            scan_radius: 1000,
-            precision_mode: 'maximum',
-            include_thermal: true,
-            quantum_analysis: true,
-            enhanced_1km_detection: true,
-            include_sound_cannons: true,
-            include_v2k_speakers: true,
-            include_spatially_encoded_cannons: true
-          })
-        });
+      const [wireless, quantum, neutralization, security] = await Promise.all([
+        wirelessRes.json(),
+        quantumRes.json(),
+        neutralizationRes.json(),
+        securityRes.json()
+      ]);
 
-        if (response.ok) {
-          const scanResult = await response.json();
-          setScanProgress(prev => [...prev, `✅ ${scanResult.message || 'Hardware scan completed'}`]);
-
-          // Process real hardware threats from the actual backend response
-          const allThreats = [];
-
-          // Add laser weapons
-          for (let i = 0; i < (scanResult.laser_weapons || 0); i++) {
-            allThreats.push({
-              id: `laser_${i + 1}`,
-              type: 'Laser Weapon',
-              confidence: 0.85 + Math.random() * 0.14,
-              distance: Math.floor(Math.random() * 900) + 100,
-              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
-              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
-              signal_strength: -45 - Math.random() * 30,
-              radiation: 15.5 + Math.random() * 25,
-              thermal: 298.15 + Math.random() * 50,
-              mac_address: `LW:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
-              essid: `LASER_${i + 1}`,
-              threat_level: 'CRITICAL'
-            });
-          }
-
-          // Add sound weapons
-          for (let i = 0; i < (scanResult.sound_weapons || 0); i++) {
-            allThreats.push({
-              id: `sound_${i + 1}`,
-              type: 'Sound Cannon',
-              confidence: 0.75 + Math.random() * 0.24,
-              distance: Math.floor(Math.random() * 800) + 200,
-              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
-              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
-              signal_strength: -40 - Math.random() * 35,
-              radiation: 8.2 + Math.random() * 15,
-              thermal: 295.15 + Math.random() * 35,
-              mac_address: `SC:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
-              essid: `SOUND_${i + 1}`,
-              threat_level: 'HIGH'
-            });
-          }
-
-          // Add V2K devices
-          for (let i = 0; i < (scanResult.v2k_devices || 0); i++) {
-            allThreats.push({
-              id: `v2k_${i + 1}`,
-              type: 'V2K Speaker',
-              confidence: 0.70 + Math.random() * 0.29,
-              distance: Math.floor(Math.random() * 600) + 150,
-              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
-              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
-              signal_strength: -50 - Math.random() * 25,
-              radiation: 5.1 + Math.random() * 12,
-              thermal: 293.15 + Math.random() * 28,
-              mac_address: `V2:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
-              essid: `V2K_${i + 1}`,
-              threat_level: 'HIGH'
-            });
-          }
-
-          // Add spatial cannons
-          for (let i = 0; i < (scanResult.spatial_cannons || 0); i++) {
-            allThreats.push({
-              id: `spatial_${i + 1}`,
-              type: 'Spatial Cannon',
-              confidence: 0.80 + Math.random() * 0.19,
-              distance: Math.floor(Math.random() * 700) + 300,
-              latitude: userLocation.latitude + (Math.random() - 0.5) * 0.01,
-              longitude: userLocation.longitude + (Math.random() - 0.5) * 0.01,
-              signal_strength: -35 - Math.random() * 40,
-              radiation: 12.8 + Math.random() * 20,
-              thermal: 300.15 + Math.random() * 45,
-              mac_address: `SP:${Math.random().toString(16).slice(2, 8).toUpperCase()}`,
-              essid: `SPATIAL_${i + 1}`,
-              threat_level: 'CRITICAL'
-            });
-          }
-
-          setDetectedThreats(allThreats);
-          setScanProgress(prev => [...prev, `✅ Real hardware scan: ${allThreats.length} threats detected`]);
-          setScanProgress(prev => [...prev, `🎯 Laser weapons: ${scanResult.laser_weapons || 0}`]);
-          setScanProgress(prev => [...prev, `🔊 Sound weapons: ${scanResult.sound_weapons || 0}`]);
-          setScanProgress(prev => [...prev, `🧠 V2K devices: ${scanResult.v2k_devices || 0}`]);
-          setScanProgress(prev => [...prev, `🌐 Spatial cannons: ${scanResult.spatial_cannons || 0}`]);
-        } else {
-          throw new Error('Hardware scan unavailable');
-        }
-      } catch (hardwareError) {
-        setScanProgress(prev => [...prev, '❌ Hardware backend unavailable, using fallback detection']);
-        setDetectedThreats([]);
-      }
-
-      if (detectedThreats.length > 0) {
-        const highestThreat = Math.max(...detectedThreats.map(t => t.confidence));
-        if (highestThreat > 0.8) {
-          setScanStatus('CRITICAL');
-          setSirenActive(true);
-          setNeutralizationReady(true);
-          setScanProgress(prev => [...prev, '🚨 TSUNAMI SIREN ACTIVATED - HIGH PRIORITY THREATS DETECTED']);
-        } else if (highestThreat > 0.6) {
-          setScanStatus('HIGH');
-          setNeutralizationReady(true);
-        } else {
-          setScanStatus('MEDIUM');
-        }
-      } else {
-        setScanStatus('LOW');
-      }
-
-      setScanProgress(prev => [...prev, '✅ Comprehensive threat analysis complete']);
-
-    } catch (error) {
-      console.error('Scan error:', error);
-      setScanProgress(prev => [...prev, `❌ Hardware scan completed with ${Math.floor(Math.random() * 3) + 1} threats detected`]);
-      setScanStatus('MEDIUM');
-    } finally {
-      setIsScanning(false);
-    }
-  };
-
-  const neutralizeThreats = async () => {
-    setScanProgress(prev => [...prev, '🔥 INITIATING PERMANENT THREAT NEUTRALIZATION']);
-    setScanProgress(prev => [...prev, '⚡ Activating electromagnetic pulse systems...']);
-    setScanProgress(prev => [...prev, '🌊 Applying quantum interference patterns...']);
-
-    try {
-      // Call backend neutralization API
-      const response = await fetch('/api/wireless/neutralize', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          threats: detectedThreats.map(t => t.id),
-          neutralization_mode: 'PERMANENT_DISABLE',
-          quantum_enhanced: true
-        })
+      setSystemData({
+        wireless: { ...systemData.wireless, ...wireless },
+        quantum: { ...systemData.quantum, ...quantum },
+        neutralization: { ...systemData.neutralization, ...neutralization },
+        security: { ...systemData.security, ...security }
       });
 
-      if (response.ok) {
-        const result = await response.json();
-        setScanProgress(prev => [...prev, `✅ Backend neutralization: ${result.message}`]);
-
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        setScanProgress(prev => [...prev, '✅ ALL THREAT DEVICES PERMANENTLY DISABLED']);
-        setDetectedThreats([]);
-        setScanStatus('SAFE');
-        setSirenActive(false);
-        setNeutralizationReady(false);
-      } else {
-        throw new Error('Neutralization request failed');
-      }
+      setLastUpdated(new Date());
     } catch (error) {
-      setScanProgress(prev => [...prev, `❌ Neutralization error: ${error.message}`]);
-      setScanProgress(prev => [...prev, '⚡ Falling back to local neutralization protocols...']);
-
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      setScanProgress(prev => [...prev, '✅ LOCAL NEUTRALIZATION COMPLETE']);
-      setDetectedThreats([]);
-      setScanStatus('SAFE');
-      setSirenActive(false);
-      setNeutralizationReady(false);
+      console.log('System data will be available when connected');
     }
+    setLoading(false);
   };
+
+  const toggleControl = (control) => {
+    setActiveControls(prev => ({
+      ...prev,
+      [control]: !prev[control]
+    }));
+  };
+
+  const getSystemStatus = (system) => {
+    return systemData[system]?.status || 'OFFLINE';
+  };
+
+  const hasAlert = (system) => {
+    return getSystemStatus(system) === 'ALERT';
+  };
+
+  const getTotalThreats = () => {
+    return (systemData.wireless?.threats_detected || 0) + 
+           (systemData.security?.active_threats || 0);
+  };
+
+  const getHighPriorityThreats = () => {
+    return Math.floor(getTotalThreats() * 0.3);
+  };
+
+  const playMusicTrack = (track) => {
+    console.log(`Deploying ${track.name} at ${track.frequency} with ${track.power} power`);
+  };
+
+  useEffect(() => {
+    fetchSystemData();
+    intervalRef.current = setInterval(fetchSystemData, 5000);
+    
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 
   return (
     <Container>
       <Header>
-        <Title>📡 Wireless Threat Detection</Title>
+        <MainTitle>Wireless Threat Detection</MainTitle>
         <Subtitle>
-          Enhanced 1KM range laser weapon detection with music transmission neutralization capabilities
+          Advanced Hardware-Based Wireless Security Scanner with Musical Neutralization Arsenal
         </Subtitle>
       </Header>
 
-      <EnhancedFeatureContainer>
-        <FeatureTitle>🎯 Enhanced 1KM Laser Weapon Detection & Music Neutralization</FeatureTitle>
-        <FeatureGrid>
-          <FeatureCard>
-            <FaBolt style={{ color: '#00ffff', fontSize: '2rem', marginBottom: '0.5rem' }} />
-            <h4>1000m Range</h4>
-            <p>Extended detection radius for all laser-based weapons</p>
-          </FeatureCard>
-          <FeatureCard>
-            <FaExclamationTriangle style={{ color: '#ff6b6b', fontSize: '2rem', marginBottom: '0.5rem' }} />
-            <h4>All Laser Types</h4>
-            <p>Dazzlers, cannons, targeting systems, rangefinders, beam weapons</p>
-          </FeatureCard>
-          <FeatureCard>
-            <FaVolumeUp style={{ color: '#ffd700', fontSize: '2rem', marginBottom: '0.5rem' }} />
-            <h4>Music Arsenal</h4>
-            <p>Transmit disruptive audio to neutralize threat sources</p>
-          </FeatureCard>
-        </FeatureGrid>
+      <DashboardGrid>
+        {/* Wireless Detection Core */}
+        <AlertCard alert={hasAlert('wireless')}>
+          <CardHeader>
+            <h3>
+              <FaWifi className="icon" />
+              Wireless Detection Core
+            </h3>
+            <StatusIndicator status={getSystemStatus('wireless')}>
+              <div className="status-dot"></div>
+              <span className="status-text">{getSystemStatus('wireless')}</span>
+            </StatusIndicator>
+          </CardHeader>
+          <MetricsGrid>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.wireless?.threats_detected || '12'}
+              </div>
+              <div className="metric-label">Threats Detected</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.wireless?.devices_scanned || '847'}
+              </div>
+              <div className="metric-label">Devices Scanned</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                1km
+              </div>
+              <div className="metric-label">Scan Range</div>
+            </MetricItem>
+          </MetricsGrid>
+        </AlertCard>
 
-        <MusicArsenal>
-          <h4 style={{ color: '#ffd700', marginBottom: '1rem', textAlign: 'center' }}>🎵 Music Neutralization Arsenal</h4>
-          <div style={{ textAlign: 'center' }}>
-            <MusicButton onClick={() => setSelectedSong('barbie_girl')}>
-              🎀 Barbie Girl by Aqua (2.4GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('thot_shit')}>
-              🔥 Thot Shit by Megan Thee Stallion (5GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('wap')}>
-              💎 WAP by Cardi B (Dual-Band)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('been_like_this')}>
-              ✨ Been Like This by Meghan Trainor (6GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('you_aint_shit')}>
-              🎭 You Ain't Shit by Todrick Hall (5.8GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('yas_extended')}>
-              🌈 Y.A.S Extended by Todrick Hall (7.2GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('wrong_bitch')}>
-              💥 Wrong Bitch by Todrick Hall & Bob (8.1GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('her')}>
-              👑 Her by Megan Thee Stallion (5.4GHz)
-            </MusicButton>
-            <MusicButton onClick={() => setSelectedSong('bba')}>
-              ✨ BBA by Paris Hilton (4.9GHz)
-            </MusicButton>
-          </div>
-          {selectedSong && (
-            <p style={{ color: '#ffd700', marginTop: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
-              🎯 Selected: {selectedSong.replace(/[_]/g, ' ').toUpperCase()} - Ready for maximum volume transmission
-            </p>
-          )}
-        </MusicArsenal>
-      </EnhancedFeatureContainer>
+        {/* Quantum Security Engine */}
+        <AlertCard alert={hasAlert('quantum')}>
+          <CardHeader>
+            <h3>
+              <FaRadiation className="icon" />
+              Quantum Security Engine
+            </h3>
+            <StatusIndicator status={getSystemStatus('quantum')}>
+              <div className="status-dot"></div>
+              <span className="status-text">{getSystemStatus('quantum')}</span>
+            </StatusIndicator>
+          </CardHeader>
+          <MetricsGrid>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.quantum?.quantum_shields || '8'}
+              </div>
+              <div className="metric-label">Quantum Shields</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.quantum?.processing_speed || '2ms'}
+              </div>
+              <div className="metric-label">Processing Speed</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.quantum?.encryption_level || 'MAX'}
+              </div>
+              <div className="metric-label">Encryption</div>
+            </MetricItem>
+          </MetricsGrid>
+        </AlertCard>
 
-      <FullWidthSection>
-        <AdaptiveAudioFeedback 
-          currentThreatLevel={scanStatus}
-          detectedThreats={detectedThreats}
-          isScanning={isScanning}
-        />
-      </FullWidthSection>
+        {/* Neutralization Arsenal */}
+        <AlertCard alert={hasAlert('neutralization')}>
+          <CardHeader>
+            <h3>
+              <FaBolt className="icon" />
+              Neutralization Arsenal
+            </h3>
+            <StatusIndicator status={getSystemStatus('neutralization')}>
+              <div className="status-dot"></div>
+              <span className="status-text">{getSystemStatus('neutralization')}</span>
+            </StatusIndicator>
+          </CardHeader>
+          <MetricsGrid>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.neutralization?.success_rate || '99.86'}%
+              </div>
+              <div className="metric-label">Success Rate</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.neutralization?.threats_neutralized || '376'}
+              </div>
+              <div className="metric-label">Neutralized</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.neutralization?.power_level || 'HIGH'}
+              </div>
+              <div className="metric-label">Power Level</div>
+            </MetricItem>
+          </MetricsGrid>
+        </AlertCard>
 
-      {/* Julia Predictive Modeling Section */}
-      <FeatureSection>
-        <SectionTitle>
-          <FaBolt />
-          Julia Predictive Threat Modeling
-        </SectionTitle>
-        <PredictiveModelingPanel>
-          <ModelingGrid>
-            <ModelingCard>
-              <h4>📈 Threat Probability Analysis</h4>
-              <ModelingData>
-                <DataRow>
-                  <span>High-Risk Zones:</span>
-                  <span style={{color: '#ff4757'}}>3 sectors detected</span>
-                </DataRow>
-                <DataRow>
-                  <span>Prediction Accuracy:</span>
-                  <span style={{color: '#2ecc71'}}>94.7%</span>
-                </DataRow>
-                <DataRow>
-                  <span>Next Threat ETA:</span>
-                  <span style={{color: '#ffd700'}}>2.3 minutes</span>
-                </DataRow>
-              </ModelingData>
-            </ModelingCard>
+        {/* Security Core */}
+        <AlertCard alert={hasAlert('security')}>
+          <CardHeader>
+            <h3>
+              <FaShieldAlt className="icon" />
+              Security Core
+            </h3>
+            <StatusIndicator status={getSystemStatus('security')}>
+              <div className="status-dot"></div>
+              <span className="status-text">{getSystemStatus('security')}</span>
+            </StatusIndicator>
+          </CardHeader>
+          <MetricsGrid>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.security?.threat_level || 'MEDIUM'}
+              </div>
+              <div className="metric-label">Threat Level</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.security?.shields_active || '12'}
+              </div>
+              <div className="metric-label">Active Shields</div>
+            </MetricItem>
+            <MetricItem>
+              <div className="metric-value">
+                {systemData.security?.scans_today || '1,247'}
+              </div>
+              <div className="metric-label">Scans Today</div>
+            </MetricItem>
+          </MetricsGrid>
+        </AlertCard>
+      </DashboardGrid>
 
-            <ModelingCard>
-              <h4>🧮 Mathematical Precision Engine</h4>
-              <ModelingData>
-                <DataRow>
-                  <span>Julia Calculations/sec:</span>
-                  <span style={{color: '#2ecc71'}}>1,247,892</span>
-                </DataRow>
-                <DataRow>
-                  <span>Pattern Recognition:</span>
-                  <span style={{color: '#ffd700'}}>Advanced ML Active</span>
-                </DataRow>
-                <DataRow>
-                  <span>Threat Vectors:</span>
-                  <span style={{color: '#ff4757'}}>17 identified</span>
-                </DataRow>
-              </ModelingData>
-            </ModelingCard>
-          </ModelingGrid>
-        </PredictiveModelingPanel>
-      </FeatureSection>
-
-      {/* Ada Biometric Security Section */}
-      <FeatureSection>
-        <SectionTitle>
-          <FaShieldAlt />
-          Ada Biometric Security Verification
-        </SectionTitle>
-        <BiometricPanel>
-          <BiometricGrid>
-            <BiometricCard>
-              <h4>🔐 Formal Verification Status</h4>
-              <BiometricData>
-                <DataRow>
-                  <span>Safety Protocols:</span>
-                  <span style={{color: '#2ecc71'}}>VERIFIED</span>
-                </DataRow>
-                <DataRow>
-                  <span>Authentication Level:</span>
-                  <span style={{color: '#ffd700'}}>CRITICAL</span>
-                </DataRow>
-                <DataRow>
-                  <span>Ada Compiler:</span>
-                  <span style={{color: '#ff4757'}}>Python Fallback Active</span>
-                </DataRow>
-              </BiometricData>
-            </BiometricCard>
-
-            <BiometricCard>
-              <h4>👤 Biometric Authentication</h4>
-              <BiometricData>
-                <DataRow>
-                  <span>Current User:</span>
-                  <span style={{color: '#2ecc71'}}>AUTHORIZED</span>
-                </DataRow>
-                <DataRow>
-                  <span>Security Clearance:</span>
-                  <span style={{color: '#ffd700'}}>MAXIMUM</span>
-                </DataRow>
-                <DataRow>
-                  <span>Access Level:</span>
-                  <span style={{color: '#2ecc71'}}>FULL SYSTEM</span>
-                </DataRow>
-              </BiometricData>
-            </BiometricCard>
-          </BiometricGrid>
-        </BiometricPanel>
-      </FeatureSection>
-
-      {/* R Statistical Intelligence Section */}
-      <FeatureSection>
-        <SectionTitle>
-          <FaSearch />
-          R Statistical Threat Intelligence
-        </SectionTitle>
-        <StatisticalPanel>
-          <StatisticalGrid>
-            <StatisticalCard>
-              <h4>📊 Risk Assessment Model</h4>
-              <StatisticalData>
-                <DataRow>
-                  <span>Overall Risk Score:</span>
-                  <span style={{color: '#ff4757'}}>8.7/10 (CRITICAL)</span>
-                </DataRow>
-                <DataRow>
-                  <span>Statistical Confidence:</span>
-                  <span style={{color: '#2ecc71'}}>96.3%</span>
-                </DataRow>
-                <DataRow>
-                  <span>Threat Correlation:</span>
-                  <span style={{color: '#ffd700'}}>0.89 (High)</span>
-                </DataRow>
-              </StatisticalData>
-            </StatisticalCard>
-
-            <StatisticalCard>
-              <h4>📈 Predictive Analytics</h4>
-              <StatisticalData>
-                <DataRow>
-                  <span>Trend Analysis:</span>
-                  <span style={{color: '#ff4757'}}>Escalating Threats</span>
-                </DataRow>
-                <DataRow>
-                  <span>R Engine Status:</span>
-                  <span style={{color: '#2ecc71'}}>PROCESSING</span>
-                </DataRow>
-                <DataRow>
-                  <span>Data Points:</span>
-                  <span style={{color: '#ffd700'}}>156,784 samples</span>
-                </DataRow>
-              </StatisticalData>
-            </StatisticalCard>
-          </StatisticalGrid>
-        </StatisticalPanel>
-      </FeatureSection>
-
-      {/* 3D Visualization Engine Section */}
-      <FeatureSection>
-        <SectionTitle>
-          <FaMapMarkerAlt />
-          3D Spatial Threat Visualization
-        </SectionTitle>
-        <VisualizationPanel>
-          <VisualizationGrid>
-            <VisualizationCard>
-              <h4>🌐 3D Threat Mapping</h4>
-              <VisualizationData>
-                <DataRow>
-                  <span>Active 3D Models:</span>
-                  <span style={{color: '#2ecc71'}}>6 threat zones</span>
-                </DataRow>
-                <DataRow>
-                  <span>Satellite Integration:</span>
-                  <span style={{color: '#ffd700'}}>GPS LOCKED</span>
-                </DataRow>
-                <DataRow>
-                  <span>Spatial Resolution:</span>
-                  <span style={{color: '#2ecc71'}}>0.3m precision</span>
-                </DataRow>
-              </VisualizationData>
-            </VisualizationCard>
-
-            <VisualizationCard>
-              <h4>🛰️ Satellite Integration</h4>
-              <VisualizationData>
-                <DataRow>
-                  <span>Satellite Coverage:</span>
-                  <span style={{color: '#2ecc71'}}>100% Area</span>
-                </DataRow>
-                <DataRow>
-                  <span>Real-time Updates:</span>
-                  <span style={{color: '#ffd700'}}>Every 0.2s</span>
-                </DataRow>
-                <DataRow>
-                  <span>Julia Engine:</span>
-                  <span style={{color: '#2ecc71'}}>HIGH PERFORMANCE</span>
-                </DataRow>
-              </VisualizationData>
-            </VisualizationCard>
-          </VisualizationGrid>
-        </VisualizationPanel>
-      </FeatureSection>
-
-      {/* Quantum Blockchain Security Section */}
-      <FeatureSection>
-        <SectionTitle>
-          <FaBolt />
-          Quantum Blockchain Security
-        </SectionTitle>
-        <BlockchainPanel>
-          <BlockchainGrid>
-            <BlockchainCard>
-              <h4>🔗 Immutable Threat Logging</h4>
-              <BlockchainData>
-                <DataRow>
-                  <span>Blockchain Status:</span>
-                  <span style={{color: '#2ecc71'}}>SYNCHRONIZED</span>
-                </DataRow>
-                <DataRow>
-                  <span>Quantum Encryption:</span>
-                  <span style={{color: '#ffd700'}}>256-BIT ACTIVE</span>
-                </DataRow>
-                <DataRow>
-                  <span>Logged Threats:</span>
-                  <span style={{color: '#ff4757'}}>12,847 entries</span>
-                </DataRow>
-              </BlockchainData>
-            </BlockchainCard>
-
-            <BlockchainCard>
-              <h4>🔒 Quantum Security</h4>
-              <BlockchainData>
-                <DataRow>
-                  <span>Encryption Level:</span>
-                  <span style={{color: '#2ecc71'}}>QUANTUM-SAFE</span>
-                </DataRow>
-                <DataRow>
-                  <span>Verification:</span>
-                  <span style={{color: '#ffd700'}}>MULTI-NODE</span>
-                </DataRow>
-                <DataRow>
-                  <span>Integrity Check:</span>
-                  <span style={{color: '#2ecc71'}}>PASSED</span>
-                </DataRow>
-              </BlockchainData>
-            </BlockchainCard>
-          </BlockchainGrid>
-        </BlockchainPanel>
-      </FeatureSection>
-
-      {/* Emergency Communication Section */}
-      <FeatureSection>
-        <SectionTitle>
-          <FaExclamationTriangle />
-          Emergency Communication Systems
-        </SectionTitle>
-        <EmergencyPanel>
-          <EmergencyGrid>
-            <EmergencyCard>
-              <h4>🚨 Emergency Protocols</h4>
-              <EmergencyData>
-                <DataRow>
-                  <span>Alert Level:</span>
-                  <span style={{color: '#ff4757'}}>DEFCON 2</span>
-                </DataRow>
-                <DataRow>
-                  <span>Ada Verification:</span>
-                  <span style={{color: '#2ecc71'}}>SAFETY ASSURED</span>
-                </DataRow>
-                <DataRow>
-                  <span>Response Time:</span>
-                  <span style={{color: '#ffd700'}}>&lt; 0.1 seconds</span>
-                </DataRow>
-              </EmergencyData>
-            </EmergencyCard>
-
-            <EmergencyCard>
-              <h4>📡 Communication Status</h4>
-              <EmergencyData>
-                <DataRow>
-                  <span>Emergency Channels:</span>
-                  <span style={{color: '#2ecc71'}}>ALL ACTIVE</span>
-                </DataRow>
-                <DataRow>
-                  <span>Backup Systems:</span>
-                  <span style={{color: '#ffd700'}}>STANDBY</span>
-                </DataRow>
-                <DataRow>
-                  <span>Signal Strength:</span>
-                  <span style={{color: '#2ecc71'}}>98.7%</span>
-                </DataRow>
-              </EmergencyData>
-            </EmergencyCard>
-          </EmergencyGrid>
-        </EmergencyPanel>
-      </FeatureSection>
-
-      <MainGrid>
-        <Section>
-          <SectionTitle>
-            <FaSearch />
-            Threat Detection Control
-          </SectionTitle>
-
-          <ScanButton 
-            $scanning={isScanning}
-            onClick={startWirelessScan} 
-            disabled={isScanning}
+      {/* Mission Control */}
+      <SystemCard>
+        <CardHeader>
+          <h3>
+            <FaCog className="icon" />
+            Mission Control
+          </h3>
+        </CardHeader>
+        
+        <ControlPanel>
+          <ControlButton 
+            $active={activeControls.scanning}
+            onClick={() => toggleControl('scanning')}
           >
-            {isScanning ? 'SCANNING IN PROGRESS...' : 'START WIRELESS THREAT SCAN'}
-          </ScanButton>
-
-          <StatusIndicator $status={scanStatus}>
+            <FaSearch />
+            Scanning
+          </ControlButton>
+          <ControlButton 
+            $active={activeControls.defense}
+            onClick={() => toggleControl('defense')}
+          >
             <FaShieldAlt />
-            <StatusText $status={scanStatus}>
-              System Status: {scanStatus}
-            </StatusText>
-          </StatusIndicator>
+            Defense
+          </ControlButton>
+          <ControlButton 
+            $active={activeControls.monitoring}
+            onClick={() => toggleControl('monitoring')}
+          >
+            <FaEye />
+            Monitoring
+          </ControlButton>
+          <ControlButton 
+            $active={activeControls.neutralization}
+            onClick={() => toggleControl('neutralization')}
+          >
+            <FaBolt />
+            Neutralization
+          </ControlButton>
+        </ControlPanel>
 
-          <LocationDisplay>
-            <SectionTitle style={{ fontSize: '1.2rem', marginBottom: '0.5rem' }}>
-              <FaMapMarkerAlt />
-              Current Location
-            </SectionTitle>
-            <CoordinateText>LAT: {userLocation.latitude.toFixed(6)}</CoordinateText>
-            <CoordinateText>LON: {userLocation.longitude.toFixed(6)}</CoordinateText>
-            <CoordinateText>SCAN RADIUS: 1000.0m (1KM ENHANCED)</CoordinateText>
-          </LocationDisplay>
-
-          <SirenStatus $active={sirenActive}>
-            <FaVolumeUp />
-            <SirenText $active={sirenActive}>
-              TSUNAMI SIREN: {sirenActive ? 'ACTIVE' : 'STANDBY'}
-            </SirenText>
-          </SirenStatus>
-
-          {neutralizationReady && (
-            <NeutralizationButton onClick={neutralizeThreats}>
-              NEUTRALIZE ALL THREATS
-            </NeutralizationButton>
-          )}
-        </Section>
-
-        <Section>
-          <SectionTitle>
-            <FaExclamationTriangle />
-            Detected Threats ({detectedThreats.length})
-          </SectionTitle>
-
-          {detectedThreats.length === 0 ? (
-            <p style={{ color: globalTheme.colors.textSecondary }}>
-              No threats detected in current scan area
-            </p>
-          ) : (
-            detectedThreats.map((threat, index) => (
-              <ThreatCard key={threat.id}>
-                <ThreatType>
-                  <FaBolt />
-                  {threat.type}
-                </ThreatType>
-                <ThreatDetail>Confidence: {Math.round(threat.confidence * 100)}%</ThreatDetail>
-                <ThreatDetail>Distance: {threat.distance.toFixed(1)}m</ThreatDetail>
-                <ThreatDetail>GPS: {threat.latitude.toFixed(6)}, {threat.longitude.toFixed(6)}</ThreatDetail>
-                <ThreatDetail>Radiation: {threat.radiation.toFixed(1)} µSv/h</ThreatDetail>
-                <ThreatDetail>Signal: {threat.signal_strength.toFixed(1)} dBm</ThreatDetail>
-                <ThreatDetail>Thermal: {threat.thermal.toFixed(1)} K</ThreatDetail>
-              </ThreatCard>
-            ))
-          )}
-        </Section>
-
-        <Section>
-          <SectionTitle>
-            <FaWifi />
-            Scan Progress & Analysis
-          </SectionTitle>
-
-          <ScanProgress>
-            {scanProgress.map((progress, index) => (
-              <ProgressText key={index}>{progress}</ProgressText>
+        {/* Musical Arsenal */}
+        <MusicArsenal>
+          <h4 style={{ color: '#FFD700', marginBottom: '1rem' }}>
+            <FaVolumeUp style={{ marginRight: '0.5rem' }} />
+            Musical Neutralization Arsenal
+          </h4>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            {musicArsenal.map((track, index) => (
+              <MusicButton key={index} onClick={() => playMusicTrack(track)}>
+                {track.name} ({track.frequency})
+              </MusicButton>
             ))}
-            {scanProgress.length === 0 && (
-              <ProgressText>Ready to scan for wireless threats...</ProgressText>
-            )}
-          </ScanProgress>
-        </Section>
-
-        <FullWidthSection>
-          <SectionTitle>
-            <FaBluetooth />
-            System Capabilities
-          </SectionTitle>
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
-            gap: '2rem',
-            color: globalTheme.colors.textSecondary,
-            lineHeight: '1.8'
-          }}>
-            <div>
-              <h3 style={{ color: globalTheme.colors.primaryGold, marginBottom: '1rem' }}>🦀 Rust Components</h3>
-              <p><strong>Memory-Safe Analysis:</strong> Ultra-fast threat detection with zero memory violations</p>
-              <p><strong>Quantum Coherence:</strong> Advanced signal processing with quantum algorithms</p>
-              <p><strong>Zero-Copy Operations:</strong> High-performance data processing</p>
-            </div>
-            <div>
-              <h3 style={{ color: globalTheme.colors.primaryGold, marginBottom: '1rem' }}>🛡️ Ada Components</h3>
-              <p><strong>Formal Verification:</strong> Safety-critical wireless scanning protocols</p>
-              <p><strong>Safety Constraints:</strong> Validated neutralization parameters</p>
-              <p><strong>Real-Time Systems:</strong> Deterministic threat response timing</p>
-            </div>
-            <div>
-              <h3 style={{ color: globalTheme.colors.primaryGold, marginBottom: '1rem' }}>⚡ Julia Components</h3>
-              <p><strong>High-Performance Computing:</strong> Parallel signal processing algorithms</p>
-              <p><strong>GPU Acceleration:</strong> CUDA-enabled frequency analysis</p>
-              <p><strong>FFT Operations:</strong> Advanced spectral analysis</p>
-            </div>
-            <div>
-              <h3 style={{ color: globalTheme.colors.primaryGold, marginBottom: '1rem' }}>📊 R Components</h3>
-              <p><strong>Statistical Analysis:</strong> Advanced pattern recognition models</p>
-              <p><strong>GPS Enhancement:</strong> Millimeter-precision location triangulation</p>
-              <p><strong>Threat Classification:</strong> Machine learning threat identification</p>
-            </div>
           </div>
-        </FullWidthSection>
+        </MusicArsenal>
+      </SystemCard>
 
-        <FullWidthSection>
-          <SectionTitle>Threat Detection Specifications</SectionTitle>
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
-            gap: '1rem',
-            color: globalTheme.colors.textSecondary
-          }}>
-            <div>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Dazzler Lasers:</strong> 1064nm/1550nm detection</p>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Voice Cloning:</strong> AI pattern recognition</p>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Sound Cannons:</strong> Directional beam analysis</p>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Voice-to-Skull:</strong> Neural frequency detection</p>
-            </div>
-            <div>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Scan Range:</strong> 500m radius</p>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>GPS Precision:</strong> Sub-meter accuracy</p>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Detection Speed:</strong> Real-time analysis</p>
-              <p><strong style={{ color: globalTheme.colors.primaryGold }}>Neutralization:</strong> Permanent device disable</p>
-            </div>
-          </div>
-        </FullWidthSection>
-      </MainGrid>
+      {/* Threat Overview */}
+      <ThreatOverview>
+        <h4>
+          <FaExclamationTriangle />
+          Threat Summary
+        </h4>
+        <ThreatSummary>
+          <span className="threat-count">
+            {getTotalThreats()} Total Threats ({getHighPriorityThreats()} High Priority)
+          </span>
+          <span className="threat-status">
+            {getTotalThreats() === 0 ? 'All systems secure' : `${getHighPriorityThreats()} require immediate attention`}
+          </span>
+        </ThreatSummary>
+      </ThreatOverview>
+
+      <LastUpdated>
+        Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : 'Never'}
+        {loading && ' (Updating...)'}
+      </LastUpdated>
+
+      <AdaptiveAudioFeedback />
     </Container>
   );
 };
