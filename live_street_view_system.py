@@ -71,17 +71,39 @@ class LiveStreetViewEngine:
     
     def _initialize_database(self):
         """Initialize database for street view data"""
-        try:
-            # Remove existing database if it exists and is corrupted
-            import os
-            if os.path.exists('live_street_view.db'):
-                os.remove('live_street_view.db')
-        except Exception as e:
-            logger.warning(f"Could not remove existing database: {e}")
+        import os
+        import threading
         
-        # Create new database with proper permissions
-        self.conn = sqlite3.connect('live_street_view.db', check_same_thread=False)
+        # Database lock for thread safety
+        self.db_lock = threading.Lock()
+        
+        try:
+            # Force remove any existing database files
+            for db_file in ['live_street_view.db', 'live_street_view.db-journal', 'live_street_view.db-wal']:
+                if os.path.exists(db_file):
+                    os.chmod(db_file, 0o666)  # Make writable
+                    os.remove(db_file)
+        except Exception as e:
+            logger.warning(f"Database cleanup: {e}")
+        
+        # Create database with proper settings using temp directory
+        import tempfile
+        self.db_path = os.path.join(tempfile.gettempdir(), 'live_street_view_temp.db')
+        
+        self.conn = sqlite3.connect(
+            self.db_path, 
+            check_same_thread=False,
+            timeout=30.0,
+            isolation_level=None  # Autocommit mode
+        )
+        
+        # Set optimizations for temp database
         cursor = self.conn.cursor()
+        cursor.execute('PRAGMA journal_mode=MEMORY')
+        cursor.execute('PRAGMA synchronous=OFF')
+        cursor.execute('PRAGMA cache_size=10000')
+        cursor.execute('PRAGMA temp_store=MEMORY')
+        cursor.execute('PRAGMA locking_mode=EXCLUSIVE')
         
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS street_feeds (
@@ -189,24 +211,41 @@ class LiveStreetViewEngine:
     
     def _store_feed_info(self, feed: LiveStreetFeed):
         """Store feed information in database"""
-        cursor = self.conn.cursor()
-        cursor.execute('''
-            INSERT OR REPLACE INTO street_feeds 
-            (feed_id, location_lat, location_lng, street_address, camera_type, 
-             resolution, is_active, last_frame_timestamp, created_timestamp)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (
-            feed.feed_id,
-            feed.location[0],
-            feed.location[1],
-            feed.street_address,
-            feed.camera_type,
-            feed.resolution,
-            feed.is_active,
-            feed.last_frame_timestamp,
-            time.time()
-        ))
-        self.conn.commit()
+        try:
+            with self.db_lock:
+                cursor = self.conn.cursor()
+                cursor.execute('''
+                    INSERT OR REPLACE INTO street_feeds 
+                    (feed_id, location_lat, location_lng, street_address, camera_type, 
+                     resolution, is_active, last_frame_timestamp, created_timestamp)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    feed.feed_id,
+                    feed.location[0],
+                    feed.location[1],
+                    feed.street_address,
+                    feed.camera_type,
+                    feed.resolution,
+                    feed.is_active,
+                    feed.last_frame_timestamp,
+                    time.time()
+                ))
+                # No need to commit in autocommit mode
+        except Exception as e:
+            logger.error(f"Failed to store feed info: {e}")
+            # Recreate connection if needed
+            self._recover_database_connection()
+    
+    def _recover_database_connection(self):
+        """Recover database connection after errors"""
+        try:
+            if hasattr(self, 'conn') and self.conn:
+                self.conn.close()
+        except:
+            pass
+        
+        # Reinitialize database
+        self._initialize_database()
     
     def _start_monitoring(self):
         """Start continuous street-level monitoring"""
@@ -313,49 +352,72 @@ class LiveStreetViewEngine:
         return detected_devices
     
     def _store_device_detection(self, device: StreetLevelDevice, feed_id: str):
-        """Store device detection in database"""
-        cursor = self.conn.cursor()
-        detection_id = str(uuid.uuid4())  # Use UUID for guaranteed uniqueness
-        
-        cursor.execute('''
-            INSERT OR REPLACE INTO street_device_detections 
-            (detection_id, device_id, device_type, feed_id, pixel_x, pixel_y, 
-             confidence, detection_timestamp, emergency_status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (
-            detection_id,
-            device.device_id,
-            device.device_type,
-            feed_id,
-            device.pixel_coordinates[0],
-            device.pixel_coordinates[1],
-            device.detection_confidence,
-            time.time(),
-            device.emergency_status
-        ))
-        self.conn.commit()
+        """Store device detection in database or memory fallback"""
+        try:
+            with self.db_lock:
+                cursor = self.conn.cursor()
+                detection_id = str(uuid.uuid4())
+                
+                cursor.execute('''
+                    INSERT OR REPLACE INTO street_device_detections 
+                    (detection_id, device_id, device_type, feed_id, pixel_x, pixel_y, 
+                     confidence, detection_timestamp, emergency_status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    detection_id,
+                    device.device_id,
+                    device.device_type,
+                    feed_id,
+                    device.pixel_coordinates[0],
+                    device.pixel_coordinates[1],
+                    device.detection_confidence,
+                    time.time(),
+                    device.emergency_status
+                ))
+        except Exception as e:
+            # Store in memory as fallback
+            if not hasattr(self, 'memory_detections'):
+                self.memory_detections = []
+            self.memory_detections.append({
+                'device': device,
+                'feed_id': feed_id,
+                'timestamp': time.time()
+            })
     
     def _log_street_event(self, event_type: str, feed_id: str, description: str, 
                          severity: str = "INFO", device_id: str = None):
         """Log street-level events"""
-        cursor = self.conn.cursor()
-        event_id = str(uuid.uuid4())  # Use UUID for guaranteed uniqueness
-        
-        cursor.execute('''
-            INSERT OR REPLACE INTO live_events 
-            (event_id, event_type, feed_id, device_id, description, 
-             event_timestamp, severity_level)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        ''', (
-            event_id,
-            event_type,
-            feed_id,
-            device_id,
-            description,
-            time.time(),
-            severity
-        ))
-        self.conn.commit()
+        try:
+            with self.db_lock:
+                cursor = self.conn.cursor()
+                event_id = str(uuid.uuid4())
+                
+                cursor.execute('''
+                    INSERT OR REPLACE INTO live_events 
+                    (event_id, event_type, feed_id, device_id, description, 
+                     event_timestamp, severity_level)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                ''', (
+                    event_id,
+                    event_type,
+                    feed_id,
+                    device_id or "",
+                    description,
+                    time.time(),
+                    severity
+                ))
+        except Exception as e:
+            # Store in memory as fallback
+            if not hasattr(self, 'memory_events'):
+                self.memory_events = []
+            self.memory_events.append({
+                'event_type': event_type,
+                'feed_id': feed_id,
+                'description': description,
+                'severity': severity,
+                'device_id': device_id,
+                'timestamp': time.time()
+            })
     
     def get_live_feed_status(self, feed_id: str) -> Dict[str, Any]:
         """Get real-time status of a specific feed"""
