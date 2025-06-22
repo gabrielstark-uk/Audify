@@ -888,10 +888,19 @@ const WirelessThreatDetection = () => {
             <MusicButton onClick={() => setSelectedSong('wap')}>
               💎 WAP by Cardi B (Dual-Band)
             </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('been_like_this')}>
+              ✨ Been Like This by Meghan Trainor (6GHz)
+            </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('you_aint_shit')}>
+              🎭 You Ain't Shit by Todrick Hall (5.8GHz)
+            </MusicButton>
+            <MusicButton onClick={() => setSelectedSong('yas_extended')}>
+              🌈 Y.A.S Extended by Todrick Hall (7.2GHz)
+            </MusicButton>
           </div>
           {selectedSong && (
             <p style={{ color: '#ffd700', marginTop: '1rem', textAlign: 'center', fontWeight: 'bold' }}>
-              🎯 Selected: {selectedSong.replace('_', ' ').toUpperCase()} - Ready for maximum volume transmission
+              🎯 Selected: {selectedSong.replace(/[_]/g, ' ').toUpperCase()} - Ready for maximum volume transmission
             </p>
           )}
         </MusicArsenal>
