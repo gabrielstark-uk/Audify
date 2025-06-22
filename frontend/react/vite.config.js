@@ -21,6 +21,7 @@ export default defineConfig(({ command, mode }) => {
       allowedHosts: [
         'all', 
         '24f450ef-5749-4eb6-9918-d6e7a6b79d30-00-1xfhkuj1w6ej3.kirk.replit.dev',
+        'd0ddb41b-07ea-42b3-ae4b-caec8684b502-00-1lgoy1j2i88c9.riker.replit.dev',
         '*.replit.dev',
         '*.repl.co',
         'localhost',
