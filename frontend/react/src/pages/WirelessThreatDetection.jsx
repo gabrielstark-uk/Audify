@@ -373,6 +373,45 @@ const WirelessThreatDetection = () => {
     console.log(`Deploying ${track.name} at ${track.frequency} with ${track.power} power`);
   };
 
+  const stopAuracastTransmitters = async (duration = 10) => {
+    try {
+      const response = await fetch('/api/auracast/stop-transmitters', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ duration })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log(`Stopped ${data.transmitters_stopped} transmitters for ${duration} minutes`);
+        fetchSystemData(); // Refresh data
+      }
+    } catch (error) {
+      console.error('Error stopping transmitters:', error);
+    }
+  };
+
+  const resumeAuracastTransmitters = async () => {
+    try {
+      const response = await fetch('/api/auracast/resume-transmitters', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        console.log(`Resumed ${data.transmitters_resumed} transmitters`);
+        fetchSystemData(); // Refresh data
+      }
+    } catch (error) {
+      console.error('Error resuming transmitters:', error);
+    }
+  };
+
   useEffect(() => {
     fetchSystemData();
     intervalRef.current = setInterval(fetchSystemData, 5000);
@@ -570,6 +609,40 @@ const WirelessThreatDetection = () => {
             Neutralization
           </ControlButton>
         </ControlPanel>
+
+        {/* Auracast Control Section */}
+        <MusicArsenal>
+          <h4 style={{ color: '#FF6B6B', marginBottom: '1rem' }}>
+            <FaBroadcastTower style={{ marginRight: '0.5rem' }} />
+            Auracast Transmitter Control
+          </h4>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+            <ControlButton 
+              style={{ backgroundColor: '#FF4757', color: 'white' }}
+              onClick={() => stopAuracastTransmitters(5)}
+            >
+              Stop All (5 min)
+            </ControlButton>
+            <ControlButton 
+              style={{ backgroundColor: '#FF3742', color: 'white' }}
+              onClick={() => stopAuracastTransmitters(10)}
+            >
+              Stop All (10 min)
+            </ControlButton>
+            <ControlButton 
+              style={{ backgroundColor: '#FF2F3A', color: 'white' }}
+              onClick={() => stopAuracastTransmitters(30)}
+            >
+              Stop All (30 min)
+            </ControlButton>
+            <ControlButton 
+              style={{ backgroundColor: '#2ED573', color: 'white' }}
+              onClick={resumeAuracastTransmitters}
+            >
+              Resume All
+            </ControlButton>
+          </div>
+        </MusicArsenal>
 
         {/* Musical Arsenal */}
         <MusicArsenal>

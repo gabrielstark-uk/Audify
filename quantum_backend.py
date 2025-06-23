@@ -521,6 +521,61 @@ def start_auracast_blocker():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route('/api/auracast/stop-transmitters', methods=['POST'])
+def stop_auracast_transmitters():
+    """Temporarily stop all Auracast transmitters"""
+    try:
+        data = request.get_json() or {}
+        duration_minutes = data.get('duration', 10)  # Default 10 minutes
+        
+        # Mark all transmitters as temporarily stopped
+        stopped_count = 0
+        for transmitter in auracast_transmitters:
+            if not transmitter.get("stopped", False):
+                transmitter["stopped"] = True
+                transmitter["stopped_at"] = datetime.now().isoformat()
+                transmitter["stop_duration"] = duration_minutes
+                stopped_count += 1
+        
+        auracast_state["transmitters_stopped"] = stopped_count
+        auracast_state["stop_time"] = datetime.now().isoformat()
+        
+        return jsonify({
+            "success": True,
+            "transmitters_stopped": stopped_count,
+            "duration_minutes": duration_minutes,
+            "message": f"Temporarily stopped {stopped_count} Auracast transmitters for {duration_minutes} minutes",
+            "stopped_at": auracast_state["stop_time"]
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/auracast/resume-transmitters', methods=['POST'])
+def resume_auracast_transmitters():
+    """Resume all stopped Auracast transmitters"""
+    try:
+        # Resume all stopped transmitters
+        resumed_count = 0
+        for transmitter in auracast_transmitters:
+            if transmitter.get("stopped", False):
+                transmitter["stopped"] = False
+                transmitter["resumed_at"] = datetime.now().isoformat()
+                transmitter.pop("stopped_at", None)
+                transmitter.pop("stop_duration", None)
+                resumed_count += 1
+        
+        auracast_state["transmitters_stopped"] = 0
+        auracast_state.pop("stop_time", None)
+        
+        return jsonify({
+            "success": True,
+            "transmitters_resumed": resumed_count,
+            "message": f"Resumed {resumed_count} Auracast transmitters",
+            "resumed_at": datetime.now().isoformat()
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/auracast/block-transmitter/<transmitter_id>', methods=['POST'])
 def block_transmitter(transmitter_id):
     """Block specific Auracast transmitter"""
