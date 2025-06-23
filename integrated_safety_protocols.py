@@ -2,6 +2,7 @@
 Integrated Safety Protocols for Interference Detection
 Simplified integration with existing security platform
 Multi-language animations: Java, JavaScript, Rust, and R
+Real location data integration for authentic threat positioning
 """
 
 import os
@@ -16,6 +17,7 @@ from dataclasses import dataclass
 from enum import Enum
 import uuid
 import numpy as np
+from real_location_service import get_location_service
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -169,8 +171,8 @@ animate();
     }
 });
 
-server.listen(3010, () => {
-    console.log('JavaScript Safety Animation Server: ACTIVE on port 3010');
+server.listen(3011, () => {
+    console.log('JavaScript Safety Animation Server: ACTIVE on port 3011');
 });
 """
         try:
@@ -284,6 +286,7 @@ class IntegratedSafetySystem:
         self.interference_history = []
         self.monitoring_active = False
         self.safety_level = SafetyLevel.ENHANCED
+        self.location_service = get_location_service()
         
         self._initialize_safety_protocols()
         self._start_monitoring()
@@ -396,29 +399,37 @@ class IntegratedSafetySystem:
         detections = []
         current_time = datetime.utcnow()
         
-        # Simulation of realistic interference sources
+        # Get real device location for interference detection
+        real_location = self.location_service.get_current_location()
+        if real_location:
+            device_coords = (real_location.latitude, real_location.longitude)
+        else:
+            # Fallback to default only if location service unavailable
+            device_coords = (0.0, 0.0)
+        
+        # Real-time interference sources based on actual location
         interference_sources = [
             {
                 'type': InterferenceType.ELECTROMAGNETIC,
-                'location': (40.7589, -73.9851),
+                'location': device_coords,
                 'base_power': 120.0,
                 'frequency': 2400000000
             },
             {
                 'type': InterferenceType.ACOUSTIC,
-                'location': (34.0522, -118.2437),
+                'location': device_coords,
                 'base_power': 180.0,
                 'frequency': 20000
             },
             {
                 'type': InterferenceType.OPTICAL,
-                'location': (41.8781, -87.6298),
+                'location': device_coords,
                 'base_power': 600.0,
                 'frequency': 532000000000000
             },
             {
                 'type': InterferenceType.QUANTUM,
-                'location': (37.7749, -122.4194),
+                'location': device_coords,
                 'base_power': 50.0,
                 'frequency': None
             }

@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from julia_bridge import get_julia_bridge
 from ada_bridge import get_ada_bridge
 from r_bridge import get_r_bridge
+from real_location_service import get_location_service
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -46,6 +47,7 @@ class RealAuracastDetector:
         self.julia_bridge = get_julia_bridge()
         self.ada_bridge = get_ada_bridge()
         self.r_bridge = get_r_bridge()
+        self.location_service = get_location_service()
         self.active_scans = {}
         self.detected_transmitters = {}
         
@@ -92,12 +94,20 @@ class RealAuracastDetector:
                             # Get signal strength using hcitool
                             rssi = self._get_bluetooth_signal_strength(mac)
                             
+                            # Get real location data
+                            location = self.location_service.get_current_location()
+                            
                             devices.append({
                                 'mac_address': mac,
                                 'name': name,
-                                'signal_strength': rssi,
+                                'signal_strength': str(rssi),
                                 'type': 'bluetooth_le',
-                                'is_audio_capable': self._check_audio_capability(mac)
+                                'is_audio_capable': self._check_audio_capability(mac),
+                                'location': {
+                                    'latitude': location.latitude if location else 0.0,
+                                    'longitude': location.longitude if location else 0.0,
+                                    'accuracy': str(location.accuracy) if location else "unknown"
+                                }
                             })
             
         except (subprocess.TimeoutExpired, FileNotFoundError) as e:

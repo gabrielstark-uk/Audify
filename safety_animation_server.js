@@ -48,6 +48,6 @@ animate();
     }
 });
 
-server.listen(3010, () => {
-    console.log('JavaScript Safety Animation Server: ACTIVE on port 3010');
+server.listen(3011, () => {
+    console.log('JavaScript Safety Animation Server: ACTIVE on port 3011');
 });

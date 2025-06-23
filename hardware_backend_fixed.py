@@ -22,6 +22,7 @@ from fiveg_5km_detector import get_fiveg_5km_detector
 from ada_laser_destructor import get_ada_laser_destructor
 from ada_uk_phone_tracker import get_ada_uk_phone_tracker
 from integrated_safety_protocols import get_safety_system, activate_safety_protocols, get_safety_status, get_recent_safety_detections
+from real_location_service import get_location_service
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -37,6 +38,7 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
     ada_laser_destructor = get_ada_laser_destructor()
     ada_uk_phone_tracker = get_ada_uk_phone_tracker()
     safety_system = get_safety_system()
+    location_service = get_location_service()
     
     def do_OPTIONS(self):
         """Handle OPTIONS requests for CORS"""
