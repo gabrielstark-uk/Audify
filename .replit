@@ -2,7 +2,7 @@ modules = ["python-3.11", "postgresql-16", "nodejs-20", "python3", "openjdk-17",
 
 [nix]
 channel = "stable-24_05"
-packages = ["alsa-lib", "cairo", "cargo", "cmake", "espeak-ng", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "gtk3", "imagemagickBig", "jdk", "jq", "julia", "lcms2", "libGL", "libGLU", "libiconv", "libimagequant", "libjpeg", "libsndfile", "libtiff", "libwebp", "libxcrypt", "maven", "openjpeg", "pkg-config", "portaudio", "qhull", "rustc", "tcl", "tk", "xsimd", "zlib"]
+packages = ["alsa-lib", "cairo", "cargo", "cmake", "espeak-ng", "ffmpeg", "ffmpeg-full", "freetype", "ghostscript", "glibcLocales", "gobject-introspection", "gtk3", "iana-etc", "imagemagickBig", "jdk", "jq", "julia", "lcms2", "libGL", "libGLU", "libiconv", "libimagequant", "libjpeg", "libsndfile", "libtiff", "libwebp", "libxcrypt", "maven", "openjpeg", "pkg-config", "portaudio", "qhull", "rustc", "tcl", "tk", "xsimd", "zlib"]
 
 [env]
 REPLIT_DISABLE_PACKAGE_LAYER = "1"
@@ -27,23 +27,7 @@ args = "Frontend React App"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Quantum Backend"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "External Gateway"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "AI Assistant Backend"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Live Street View System"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Satellite Facial Recognition"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
@@ -55,7 +39,7 @@ args = "24/7 Neutralization System"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Abuse Detection System"
+args = "Clean Backend API"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -70,15 +54,6 @@ args = "cd frontend/react && npm run dev"
 waitForPort = 5000
 
 [[workflows.workflow]]
-name = "Quantum Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python quantum_backend.py"
-waitForPort = 5003
-
-[[workflows.workflow]]
 name = "External Gateway"
 author = "agent"
 
@@ -86,33 +61,6 @@ author = "agent"
 task = "shell.exec"
 args = "python external_gateway.py"
 waitForPort = 3002
-
-[[workflows.workflow]]
-name = "AI Assistant Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python ai_assistant_backend.py"
-waitForPort = 5010
-
-[[workflows.workflow]]
-name = "Live Street View System"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python live_street_view_system.py"
-waitForPort = 5013
-
-[[workflows.workflow]]
-name = "Satellite Facial Recognition"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python satellite_facial_recognition_system.py"
-waitForPort = 5014
 
 [[workflows.workflow]]
 name = "Hardware Backend"
@@ -132,13 +80,13 @@ task = "shell.exec"
 args = "python continuous_24_7_neutralizer.py"
 
 [[workflows.workflow]]
-name = "Abuse Detection System"
+name = "Clean Backend API"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "python abuse_detection_backend.py"
-waitForPort = 3003
+args = "python simple_unified_backend.py"
+waitForPort = 5001
 
 [[ports]]
 localPort = 3002

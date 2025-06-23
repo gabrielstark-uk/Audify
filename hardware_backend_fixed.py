@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlparse
 # Import all the security modules
 from advanced_defense_matrix import get_advanced_defense_matrix
 from auracast_real_detector import get_real_auracast_detector
-from enhanced_wireless_1km_detector import Enhanced1kmDetector
+
 from fiveg_5km_detector import get_fiveg_5km_detector
 from ada_laser_destructor import get_ada_laser_destructor
 from ada_uk_phone_tracker import get_ada_uk_phone_tracker
@@ -32,7 +32,6 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
     """Fixed handler with all ADA laser methods properly defined"""
     
     # Initialize all detection systems
-    scanner = Enhanced1kmDetector()
     fiveg_detector = get_fiveg_5km_detector()
     real_auracast_detector = get_real_auracast_detector()
     ada_laser_destructor = get_ada_laser_destructor()

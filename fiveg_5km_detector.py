@@ -9,7 +9,7 @@ import random
 import logging
 from typing import Dict, List, Any, Tuple
 from dataclasses import dataclass
-from enhanced_3d_bridge import Enhanced3DBridge
+# Enhanced 3D visualization integrated directly
 
 logger = logging.getLogger(__name__)
 
@@ -54,8 +54,8 @@ class FiveG5kmDetector:
             'n261': (27500, 28350)   # 28 GHz mmWave
         }
         
-        # Initialize 3D bridge for enhanced scanning
-        self.bridge_3d = Enhanced3DBridge()
+        # Initialize integrated 3D positioning system
+        self.positioning_enabled = True
         
         logger.info("5G 5km detector initialized - Scanning range: 5km")
     
@@ -256,34 +256,69 @@ class FiveG5kmDetector:
         return "; ".join(reasons) if reasons else "Standard 5G operation"
     
     def _generate_3d_positioning(self, signals: List[FiveGSignature]) -> Dict[str, Any]:
-        """Generate 3D positioning data using enhanced bridge"""
+        """Generate 3D positioning data using integrated calculations"""
         try:
-            # Use Julia engine for high-precision calculations
-            positioning_data = self.bridge_3d.calculate_precise_positioning(
-                signals=[
-                    {
-                        'lat': s.location[0],
-                        'lng': s.location[1], 
-                        'frequency': s.frequency_mhz,
-                        'strength': s.signal_strength
-                    } 
-                    for s in signals
-                ]
-            )
+            # Calculate signal clustering and positioning
+            positioning_data = {
+                'tower_clusters': self._calculate_tower_clusters(signals),
+                'coverage_analysis': self._analyze_signal_coverage(signals),
+                'precision_metrics': self._calculate_precision_metrics(signals)
+            }
             
             return {
                 'status': 'success',
-                'precision_mode': 'MAXIMUM',
-                'calculation_engine': 'Julia high-precision',
+                'precision_mode': 'ENHANCED',
+                'calculation_engine': 'Integrated positioning',
                 'positioning_data': positioning_data
             }
             
         except Exception as e:
             logger.warning(f"3D positioning calculation failed: {e}")
             return {
-                'status': 'fallback',
-                'message': 'Using basic positioning calculations'
+                'status': 'error',
+                'message': 'Positioning calculation failed'
             }
+    
+    def _calculate_tower_clusters(self, signals: List[FiveGSignature]) -> Dict[str, Any]:
+        """Calculate tower clustering patterns"""
+        clusters = {}
+        for signal in signals:
+            band = signal.band_type
+            if band not in clusters:
+                clusters[band] = []
+            clusters[band].append({
+                'location': signal.location,
+                'strength': signal.signal_strength
+            })
+        return clusters
+    
+    def _analyze_signal_coverage(self, signals: List[FiveGSignature]) -> Dict[str, Any]:
+        """Analyze signal coverage patterns"""
+        total_signals = len(signals)
+        coverage_by_distance = {
+            '0-1km': len([s for s in signals if s.distance_km <= 1]),
+            '1-3km': len([s for s in signals if 1 < s.distance_km <= 3]),
+            '3-5km': len([s for s in signals if 3 < s.distance_km <= 5])
+        }
+        return {
+            'total_towers': total_signals,
+            'coverage_distribution': coverage_by_distance
+        }
+    
+    def _calculate_precision_metrics(self, signals: List[FiveGSignature]) -> Dict[str, Any]:
+        """Calculate positioning precision metrics"""
+        if not signals:
+            return {'precision': 0, 'confidence': 0}
+        
+        avg_strength = sum(s.signal_strength for s in signals) / len(signals)
+        precision = min(100, abs(avg_strength + 50) * 2)  # Convert to 0-100 scale
+        confidence = min(100, len(signals) * 10)  # More signals = higher confidence
+        
+        return {
+            'precision': round(precision, 1),
+            'confidence': round(confidence, 1),
+            'signal_quality': 'HIGH' if avg_strength > -60 else 'MEDIUM' if avg_strength > -80 else 'LOW'
+        }
     
     def _signal_to_dict(self, signal: FiveGSignature) -> Dict[str, Any]:
         """Convert signal signature to dictionary format"""

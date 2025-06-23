@@ -32,3 +32,6 @@ mediapipe
 opencv-python
 scikit-image
 twilio
+eventlet
+flask-socketio
+python-socketio
