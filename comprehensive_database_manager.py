@@ -14,6 +14,8 @@ import sqlite3
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 import uuid
+from real_location_service import get_location_service
+from auracast_real_detector import get_real_auracast_detector
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -37,7 +39,7 @@ class ComprehensiveDatabaseManager:
         self._initialize_sqlite_databases()
         self._create_comprehensive_schema()
         
-        logger.info("Comprehensive Database Manager initialized")
+        logger.info("Comprehensive Database Manager initialized with real location integration")
     
     def _initialize_postgresql(self):
         """Initialize PostgreSQL connection"""
@@ -81,9 +83,17 @@ class ComprehensiveDatabaseManager:
                 logger.error(f"Failed to connect to SQLite database '{db_name}': {e}")
     
     def _create_comprehensive_schema(self):
-        """Create comprehensive database schema"""
+        """Create comprehensive database schema with real location integration"""
         if not self.pg_connection:
             return
+        
+        # Initialize real location and wireless services
+        try:
+            self.location_service = get_location_service()
+            self.auracast_detector = get_real_auracast_detector()
+            logger.info("Real location and wireless services initialized for database")
+        except Exception as e:
+            logger.warning(f"Real services initialization warning: {e}")
         
         schema_sql = """
         -- ==========================================

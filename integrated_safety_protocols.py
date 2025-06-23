@@ -401,8 +401,8 @@ class IntegratedSafetySystem:
         
         # Get real device location for interference detection
         real_location = self.location_service.get_current_location()
-        if real_location:
-            device_coords = (real_location.latitude, real_location.longitude)
+        if real_location and real_location.get('latitude') is not None and real_location.get('longitude') is not None:
+            device_coords = (real_location['latitude'], real_location['longitude'])
         else:
             # Fallback to default only if location service unavailable
             device_coords = (0.0, 0.0)
@@ -536,6 +536,7 @@ class IntegratedSafetySystem:
                                if (datetime.utcnow() - d.timestamp).seconds < 300])
         
         return {
+            'status': 'ACTIVE',
             'safety_level': self.safety_level.value,
             'monitoring_active': self.monitoring_active,
             'active_protocols': len(self.active_protocols),
