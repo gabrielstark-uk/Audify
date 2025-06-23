@@ -42,9 +42,18 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
         """Handle OPTIONS requests for CORS"""
         self.send_response(200)
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization, X-Requested-With')
+        self.send_header('Access-Control-Max-Age', '86400')
         self.end_headers()
+
+    def _send_cors_headers(self):
+        """Send comprehensive CORS headers"""
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization, X-Requested-With')
+        self.send_header('Access-Control-Expose-Headers', 'Content-Type')
+        self.send_header('Access-Control-Max-Age', '86400')
 
     def do_GET(self):
         """Handle GET requests"""
@@ -52,10 +61,10 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
             parsed_path = urlparse(self.path)
             path = parsed_path.path
             
-            # Set CORS headers
+            # Set response headers with CORS
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._send_cors_headers()
             self.end_headers()
             
             if path == '/api/auth/status':

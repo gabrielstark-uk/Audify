@@ -185,7 +185,7 @@ export const RealTimeNeutralizationMonitor = () => {
 
   // Parse uptime from monitoring data
   useEffect(() => {
-    const statusData = data['/api/24-7-neutralization/status'];
+    const statusData = data['24-7-neutralization/status'];
     if (statusData?.continuous_operation?.uptime_hours) {
       const totalHours = statusData.continuous_operation.uptime_hours;
       const days = Math.floor(totalHours / 24);
@@ -198,8 +198,8 @@ export const RealTimeNeutralizationMonitor = () => {
 
   // Update threat log
   useEffect(() => {
-    const statusData = data['/api/24-7-neutralization/status'];
-    const threatData = data['/api/defense/active-threats'];
+    const statusData = data['24-7-neutralization/status'];
+    const threatData = data['defense/active-threats'];
     
     if (statusData || threatData) {
       const newEntries = [];
@@ -238,7 +238,7 @@ export const RealTimeNeutralizationMonitor = () => {
     }
   }, [logEntries]);
 
-  const statusData = data['/api/24-7-neutralization/status'];
+  const statusData = data['24-7-neutralization/status'];
   const systemStatus = statusData?.system_status || 'UNKNOWN';
   const isActive = systemStatus === 'ACTIVE_24_7';
 

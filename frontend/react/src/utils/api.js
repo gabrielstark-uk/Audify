@@ -5,9 +5,78 @@
 import fastApiClient from './FastApiClient.js';
 import zeroLatencyOptimizer from './ZeroLatencyOptimizer.js';
 
-const API_BASE_URL = process.env.NODE_ENV === 'production' 
-  ? '/api' 
-  : 'http://localhost:3002/api';
+const API_BASE_URL = '/api';
+
+// Enhanced API client with fetch fallback and error handling
+const createApiRequest = async (url, options = {}) => {
+  const method = options.method || 'GET';
+  const headers = {
+    'Accept': 'application/json',
+    ...(method === 'POST' || method === 'PUT' ? { 'Content-Type': 'application/json' } : {}),
+    ...options.headers
+  };
+
+  // Try native fetch first (works with Vite proxy)
+  if (typeof fetch !== 'undefined') {
+    try {
+      const response = await fetch(url, {
+        method,
+        headers,
+        body: options.body || undefined,
+        credentials: 'same-origin'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      
+      const contentType = response.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        return await response.json();
+      }
+      return await response.text();
+    } catch (fetchError) {
+      console.warn('Fetch failed, trying XMLHttpRequest:', fetchError.message);
+      // Fall back to XMLHttpRequest
+    }
+  }
+
+  // XMLHttpRequest fallback
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    
+    xhr.open(method, url, true);
+    
+    // Set headers
+    Object.entries(headers).forEach(([key, value]) => {
+      xhr.setRequestHeader(key, value);
+    });
+    
+    xhr.timeout = 15000; // 15 second timeout
+    
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const contentType = xhr.getResponseHeader('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            resolve(JSON.parse(xhr.responseText));
+          } else {
+            resolve(xhr.responseText);
+          }
+        } catch (e) {
+          resolve(xhr.responseText);
+        }
+      } else {
+        reject(new Error(`HTTP ${xhr.status}: ${xhr.statusText || 'Request failed'}`));
+      }
+    };
+    
+    xhr.onerror = () => reject(new Error('Network error'));
+    xhr.ontimeout = () => reject(new Error('Request timeout'));
+    
+    xhr.send(options.body || null);
+  });
+};
 
 /**
  * Make a high-performance request to the API with optimization
@@ -19,26 +88,13 @@ export const requestAPI = async (endpoint, options = {}) => {
   const url = `${API_BASE_URL}${endpoint}`;
   
   try {
-    // Use zero-latency optimizer for maximum performance
-    const response = await zeroLatencyOptimizer.fastFetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-      ...options
+    return await createApiRequest(url, {
+      method: options.method || 'GET',
+      headers: options.headers,
+      body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : null
     });
-    
-    return response;
   } catch (error) {
     console.error('API request failed:', error);
-    
-    // Fallback to standard fetch with retry logic
-    const retryCount = options.retryCount || 0;
-    if (retryCount < 3) {
-      await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 100));
-      return requestAPI(endpoint, { ...options, retryCount: retryCount + 1 });
-    }
-    
     throw error;
   }
 };

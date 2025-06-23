@@ -88,7 +88,9 @@ class LiveStreetViewEngine:
         
         # Create database with proper settings using temp directory
         import tempfile
-        self.db_path = os.path.join(tempfile.gettempdir(), 'live_street_view_temp.db')
+        import time
+        timestamp = int(time.time() * 1000)
+        self.db_path = os.path.join(tempfile.gettempdir(), f'live_street_view_{timestamp}_{os.getpid()}.db')
         
         self.conn = sqlite3.connect(
             self.db_path, 

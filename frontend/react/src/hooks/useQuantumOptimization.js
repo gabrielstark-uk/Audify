@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import fastApiClient from '../utils/FastApiClient.js';
 import zeroLatencyOptimizer from '../utils/ZeroLatencyOptimizer.js';
+import BrowserCompatibleAPI from '../utils/BrowserCompatibleAPI.js';
 
 export const useQuantumOptimization = (endpoints = [], options = {}) => {
     const {
@@ -31,6 +32,9 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
         averageLatency: 0,
         cacheHitRate: 0
     });
+
+    // Initialize browser-compatible API client
+    const browserAPI = useMemo(() => BrowserCompatibleAPI, []);
 
     // Initialize WebSocket for real-time updates
     const initializeWebSocket = useCallback(() => {
@@ -59,20 +63,20 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
         }
     }, [enableRealTime]);
 
-    // Batch fetch multiple endpoints with optimization
+    // Batch fetch multiple endpoints with browser-compatible API
     const batchFetch = useCallback(async (endpointList) => {
         const startTime = performance.now();
         setLoading(true);
         setError(null);
 
         try {
-            const requests = endpointList.map(endpoint => ({
-                method: 'get',
-                endpoint: endpoint.startsWith('/') ? endpoint : `/${endpoint}`,
-                options: { timeout: 5000 }
-            }));
-
-            const results = await fastApiClient.batch(requests);
+            // Use browser-compatible API for batch requests
+            const results = await Promise.allSettled(
+                endpointList.map(endpoint => 
+                    browserAPI.request(endpoint.replace('/api', ''))
+                )
+            );
+            
             const newData = {};
             const errors = [];
 
@@ -80,7 +84,10 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
                 const endpoint = endpointList[index];
                 
                 if (result.status === 'fulfilled') {
-                    newData[endpoint] = result.value;
+                    newData[endpoint] = {
+                        ...result.value,
+                        _timestamp: Date.now()
+                    };
                     performanceTracker.current.successfulRequests++;
                 } else {
                     errors.push({ endpoint, error: result.reason });
@@ -104,10 +111,9 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
                 (performanceTracker.current.averageLatency + latency) / 2;
 
             setMetrics({
-                ...fastApiClient.getPerformanceMetrics(),
-                ...zeroLatencyOptimizer.getMetrics(),
                 requestLatency: latency,
-                performance: performanceTracker.current
+                performance: performanceTracker.current,
+                cacheHitRate: performanceTracker.current.cacheHitRate
             });
 
             setLastUpdate(new Date().toISOString());
@@ -118,7 +124,7 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [browserAPI]);
 
     // Predictive prefetching based on user patterns
     const predictivePrefetch = useCallback(async (currentEndpoint) => {
@@ -135,18 +141,17 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
         if (nextEndpoints) {
             // Prefetch in background without updating UI
             try {
-                await fastApiClient.batch(
-                    nextEndpoints.map(endpoint => ({
-                        method: 'get',
-                        endpoint
-                    }))
+                await Promise.allSettled(
+                    nextEndpoints.map(endpoint => 
+                        browserAPI.request(endpoint)
+                    )
                 );
             } catch (error) {
                 // Silent prefetch failures
                 console.debug('Predictive prefetch failed:', error);
             }
         }
-    }, [enablePredictive]);
+    }, [enablePredictive, browserAPI]);
 
     // Force immediate refresh
     const refresh = useCallback(() => {
@@ -183,9 +188,12 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
     // Emergency threat response
     const emergencyResponse = useCallback(async () => {
         try {
-            const response = await fastApiClient.post('/api/defense/emergency-scan', {
-                priority: 'CRITICAL',
-                timestamp: new Date().toISOString()
+            const response = await browserAPI.request('/defense/emergency-scan', {
+                method: 'POST',
+                body: JSON.stringify({
+                    priority: 'CRITICAL',
+                    timestamp: new Date().toISOString()
+                })
             });
             
             // Trigger immediate refresh of all monitoring data
@@ -196,7 +204,7 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
             console.error('Emergency response failed:', error);
             throw error;
         }
-    }, [refresh]);
+    }, [browserAPI, refresh]);
 
     // Initialize optimization
     useEffect(() => {
@@ -264,11 +272,11 @@ export const useQuantumOptimization = (endpoints = [], options = {}) => {
 // Specialized hook for 24/7 neutralization monitoring
 export const use24_7Monitoring = () => {
     return useQuantumOptimization([
-        '/api/24-7-neutralization/status',
-        '/api/quantum/neutralization-stats',
-        '/api/defense/active-threats',
-        '/api/security/system-health',
-        '/api/threats/recent'
+        '/24-7-neutralization/status',
+        '/quantum/neutralization-stats',
+        '/defense/active-threats',
+        '/security/system-health',
+        '/threats/recent'
     ], {
         refreshInterval: 1000, // 1 second for critical monitoring
         enableRealTime: true,
@@ -279,9 +287,9 @@ export const use24_7Monitoring = () => {
 // Hook for threat visualization with optimized updates
 export const useThreatVisualization = () => {
     return useQuantumOptimization([
-        '/api/defense/threat-history',
-        '/api/quantum/threat-analysis',
-        '/api/security/visualization-data'
+        '/defense/threat-history',
+        '/quantum/threat-analysis',
+        '/security/visualization-data'
     ], {
         refreshInterval: 5000,
         enableRealTime: true,

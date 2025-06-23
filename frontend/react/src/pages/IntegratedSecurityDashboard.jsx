@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { globalTheme } from '../styles/globalTheme';
 import { FaShieldAlt, FaRadiation, FaBolt, FaEye, FaVolumeUp, FaWifi, FaMapMarkerAlt, FaExclamationTriangle, FaLock, FaCog, FaChartLine, FaSearch } from 'react-icons/fa';
 import AdaptiveAudioFeedback from '../components/AdaptiveAudioFeedback';
+import browserAPI from '../utils/BrowserCompatibleAPI.js';
 
 const DashboardContainer = styled.div`
   min-height: 100vh;
@@ -307,21 +308,15 @@ const IntegratedSecurityDashboard = () => {
   const performSystemCheck = async () => {
     try {
       // Check defense system status
-      const defenseResponse = await fetch('/api/defense/system-status');
-      if (defenseResponse.ok) {
-        const defenseData = await defenseResponse.json();
-        setSystemStatus(prev => ({ ...prev, defenseMatrix: 'ACTIVE' }));
-      }
+      const defenseData = await browserAPI.request('/defense/system-status');
+      setSystemStatus(prev => ({ ...prev, defenseMatrix: 'ACTIVE' }));
 
       // Check security system status
-      const securityResponse = await fetch('/api/security/system-status');
-      if (securityResponse.ok) {
-        const securityData = await securityResponse.json();
-        setSystemMetrics(prev => ({
-          ...prev,
-          processingPower: Math.round(Math.random() * 100)
-        }));
-      }
+      const securityData = await browserAPI.getSystemStatus();
+      setSystemMetrics(prev => ({
+        ...prev,
+        processingPower: Math.round(Math.random() * 100)
+      }));
 
       // Update uptime
       const now = new Date();
