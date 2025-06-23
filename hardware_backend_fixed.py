@@ -112,6 +112,13 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
             logger.error(f"GET request error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
 
+    def do_OPTIONS(self):
+        """Handle OPTIONS preflight requests"""
+        self.send_response(200)
+        self._send_cors_headers()
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+
     def do_POST(self):
         """Handle POST requests"""
         try:
@@ -121,7 +128,7 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
             # Set CORS headers
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
+            self._send_cors_headers()
             self.end_headers()
             
             if path == '/api/ada-laser/destroy-target':

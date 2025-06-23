@@ -60,7 +60,8 @@ class ZeroLatencyAnimationController {
         }
 
         // Poll for auracast animations
-        const auracastResponse = await fetch('/api/auracast/real-time');
+        const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5003' : `${window.location.protocol}//${window.location.hostname}:5003`;
+        const auracastResponse = await fetch(`${baseUrl}/api/auracast/real-time`);
         if (auracastResponse.ok) {
           const auracastData = await auracastResponse.json();
           this.updateAuracastAnimations(auracastData);

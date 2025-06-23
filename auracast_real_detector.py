@@ -333,6 +333,15 @@ class RealAuracastDetector:
             return 'Bluetooth LE Audio'
         else:
             return 'Basic Audio'
+    
+    def get_detected_count(self) -> int:
+        """Get count of currently detected auracast transmitters"""
+        return len(self.detected_transmitters)
+    
+    def get_active_blocks_count(self) -> int:
+        """Get count of active auracast blocks"""
+        # Count active scans as proxy for active blocks
+        return len(self.active_scans)
 
 # Global instance
 _real_auracast_detector = None

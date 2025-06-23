@@ -163,10 +163,11 @@ const AuracastDefense = () => {
 
   const fetchAuracastData = async () => {
     try {
+      const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5002' : `${window.location.protocol}//${window.location.hostname}:5002`;
       const [statusRes, transmittersRes, blocksRes] = await Promise.all([
-        fetch('/api/auracast/status'),
-        fetch('/api/auracast/transmitters'),
-        fetch('/api/auracast/blocks')
+        fetch(`${baseUrl}/api/auracast/status`),
+        fetch(`${baseUrl}/api/auracast/transmitters`),
+        fetch(`${baseUrl}/api/auracast/blocks`)
       ]);
 
       const statusData = await statusRes.json();
@@ -185,7 +186,8 @@ const AuracastDefense = () => {
 
   const startAuracastProtection = async () => {
     try {
-      const response = await fetch('/api/auracast/start', {
+      const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5002' : `${window.location.protocol}//${window.location.hostname}:5002`;
+      const response = await fetch(`${baseUrl}/api/auracast/start`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -208,7 +210,8 @@ const AuracastDefense = () => {
 
   const blockTransmitter = async (transmitterId) => {
     try {
-      const response = await fetch(`/api/auracast/block-transmitter/${transmitterId}`, {
+      const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5002' : `${window.location.protocol}//${window.location.hostname}:5002`;
+      const response = await fetch(`${baseUrl}/api/auracast/block-transmitter/${transmitterId}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
