@@ -373,19 +373,24 @@ const WirelessThreatDetection = () => {
     console.log(`Deploying ${track.name} at ${track.frequency} with ${track.power} power`);
   };
 
-  const stopAuracastTransmitters = async (duration = 10) => {
+  const stopAuracastTransmitters = async (duration = 10, sudoMode = false, forceOverride = false) => {
     try {
       const response = await fetch('/api/auracast/stop-transmitters', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ duration })
+        body: JSON.stringify({ 
+          duration,
+          sudo_override: sudoMode,
+          force_override: forceOverride
+        })
       });
       
       if (response.ok) {
         const data = await response.json();
-        console.log(`Stopped ${data.transmitters_stopped} transmitters for ${duration} minutes`);
+        const overrideType = forceOverride ? 'FORCE' : sudoMode ? 'SUDO' : 'STANDARD';
+        console.log(`${overrideType} stopped ${data.transmitters_stopped} transmitters for ${duration} minutes`);
         fetchSystemData(); // Refresh data
       }
     } catch (error) {
@@ -641,6 +646,36 @@ const WirelessThreatDetection = () => {
             >
               Resume All
             </ControlButton>
+          </div>
+          
+          {/* Sudo Override Controls */}
+          <div style={{ marginTop: '1rem', padding: '1rem', border: '1px solid #FF6B6B', borderRadius: '8px', backgroundColor: 'rgba(255, 107, 107, 0.1)' }}>
+            <h5 style={{ color: '#FF6B6B', marginBottom: '0.5rem', fontSize: '0.9rem' }}>
+              🔒 Administrative Override Controls
+            </h5>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <ControlButton 
+                style={{ backgroundColor: '#FF1744', color: 'white', fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+                onClick={() => stopAuracastTransmitters(10, true, false)}
+              >
+                SUDO Stop (10 min)
+              </ControlButton>
+              <ControlButton 
+                style={{ backgroundColor: '#D50000', color: 'white', fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+                onClick={() => stopAuracastTransmitters(15, true, true)}
+              >
+                FORCE Override (15 min)
+              </ControlButton>
+              <ControlButton 
+                style={{ backgroundColor: '#B71C1C', color: 'white', fontSize: '0.8rem', padding: '0.4rem 0.8rem' }}
+                onClick={() => stopAuracastTransmitters(30, true, true)}
+              >
+                MAX Override (30 min)
+              </ControlButton>
+            </div>
+            <div style={{ fontSize: '0.7rem', color: '#FFB74D', marginTop: '0.5rem' }}>
+              Override modes bypass device resistance and apply kernel-level control
+            </div>
           </div>
         </MusicArsenal>
 

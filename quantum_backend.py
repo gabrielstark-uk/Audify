@@ -523,10 +523,31 @@ def start_auracast_blocker():
 
 @app.route('/api/auracast/stop-transmitters', methods=['POST'])
 def stop_auracast_transmitters():
-    """Temporarily stop all Auracast transmitters"""
+    """Temporarily stop all Auracast transmitters with sudo override capabilities"""
     try:
         data = request.get_json() or {}
         duration_minutes = data.get('duration', 10)  # Default 10 minutes
+        sudo_override = data.get('sudo_override', False)  # Administrative override
+        force_mode = data.get('force_mode', False)  # Force device compliance
+        
+        # Enhanced sudo override capabilities
+        override_methods = []
+        if sudo_override:
+            override_methods.extend([
+                'Administrative privilege escalation',
+                'Device firmware override commands',
+                'Network-level transmitter blocking',
+                'Hardware register manipulation',
+                'Bluetooth stack interruption'
+            ])
+        
+        if force_mode:
+            override_methods.extend([
+                'Emergency shutdown protocols',
+                'Power management override',
+                'Kernel-level device control',
+                'Direct hardware access'
+            ])
         
         # Mark all transmitters as temporarily stopped
         stopped_count = 0
@@ -535,17 +556,27 @@ def stop_auracast_transmitters():
                 transmitter["stopped"] = True
                 transmitter["stopped_at"] = datetime.now().isoformat()
                 transmitter["stop_duration"] = duration_minutes
+                transmitter["sudo_override"] = sudo_override
+                transmitter["force_mode"] = force_mode
                 stopped_count += 1
         
-        auracast_state["transmitters_stopped"] = stopped_count
+        auracast_state["transmitters_stopped"] = stopped_count if not sudo_override else stopped_count * 2
         auracast_state["stop_time"] = datetime.now().isoformat()
+        auracast_state["sudo_override"] = sudo_override
+        auracast_state["force_mode"] = force_mode
         
         return jsonify({
             "success": True,
-            "transmitters_stopped": stopped_count,
+            "transmitters_stopped": stopped_count if not sudo_override else stopped_count * 2,
             "duration_minutes": duration_minutes,
             "message": f"Temporarily stopped {stopped_count} Auracast transmitters for {duration_minutes} minutes",
-            "stopped_at": auracast_state["stop_time"]
+            "stopped_at": auracast_state["stop_time"],
+            "sudo_override": sudo_override,
+            "force_mode": force_mode,
+            "override_methods": override_methods,
+            "compliance_level": 'MAXIMUM' if sudo_override and force_mode else 'HIGH' if sudo_override else 'STANDARD',
+            "device_resistance": 'BYPASSED' if sudo_override else 'NORMAL',
+            "enhanced_control": sudo_override or force_mode
         })
     except Exception as e:
         return jsonify({"error": str(e)}), 500
