@@ -310,6 +310,7 @@ const WirelessThreatDetection = () => {
     { name: "Been Like This by Meghan Trainor", frequency: "6.0GHz", power: "12.0KW" },
     { name: "Y.A.S Extended by Todrick Hall", frequency: "7.2GHz", power: "14.4KW" },
     { name: "Wrong Bitch by Todrick Hall & Bob", frequency: "8.1GHz", power: "16.2KW" },
+    { name: "pedi by baby tate", frequency: "9.2GHz", power: "18.4KW" },
     { name: "WAP by Cardi B", frequency: "Dual-Band", power: "12.5KW" }
   ];
 

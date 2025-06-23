@@ -88,6 +88,15 @@ class HardwareWirelessScanner:
                 'genre': 'pop',
                 'energy_level': 'glamorous',
                 'celebrity_factor': 'high'
+            },
+            'baby_tate_pedi': {
+                'title': 'pedi by baby tate',
+                'frequency': '9.2GHz',
+                'power_level': 'maximum',
+                'genre': 'hip_hop',
+                'energy_level': 'intense',
+                'artist_style': 'baby_tate_signature',
+                'special_effects': 'hypnotic_bass'
             }
         }
         self.music_deployment_stats = {
