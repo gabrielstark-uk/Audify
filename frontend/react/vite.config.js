@@ -73,6 +73,18 @@ export default defineConfig(({ command, mode }) => {
             });
           },
         },
+        '/api/auracast': {
+          target: 'http://localhost:5003',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          rewrite: (path) => path.replace(/^\/api/, '/api'),
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for auracast
+            });
+          },
+        },
         '/api': {
           target: 'http://localhost:5002',
           changeOrigin: true,

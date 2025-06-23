@@ -52,13 +52,9 @@ detected_devices = []
 auracast_transmitters = []
 active_blocks = []
 
-@app.route('/', defaults={'path': ''})
-@app.route('/<path:path>')
-def serve_frontend(path):
+@app.route('/')
+def serve_frontend():
     """Serve frontend redirect"""
-    if path.startswith('api/'):
-        return jsonify({"error": "API endpoint not found"}), 404
-    
     return '''<!DOCTYPE html>
     <html>
     <head>
@@ -528,7 +524,7 @@ def stop_auracast_transmitters():
         data = request.get_json() or {}
         duration_minutes = data.get('duration', 10)  # Default 10 minutes
         sudo_override = data.get('sudo_override', False)  # Administrative override
-        force_mode = data.get('force_mode', False)  # Force device compliance
+        force_mode = data.get('force_override', False)  # Force device compliance
         
         # Enhanced sudo override capabilities
         override_methods = []
