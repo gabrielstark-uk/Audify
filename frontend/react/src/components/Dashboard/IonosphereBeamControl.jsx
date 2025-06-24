@@ -108,7 +108,7 @@ const BeamEffect = styled.div`
     rgba(255, 69, 0, 0.8) 80%, 
     transparent 100%
   );
-  animation: ${props => props.active ? 'beamPulse 2s ease-in-out infinite' : 'none'};
+  animation: ${props => props.$active ? 'beamPulse 2s ease-in-out infinite' : 'none'};
   
   @keyframes beamPulse {
     0%, 100% { opacity: 0.3; transform: scaleX(0.8); }
@@ -220,7 +220,7 @@ function IonosphereBeamControl() {
       </StatusGrid>
 
       <BeamVisualization>
-        <BeamEffect active={beamActive} />
+        <BeamEffect $active={beamActive} />
         <div style={{ 
           position: 'relative', 
           zIndex: 2, 
