@@ -290,7 +290,7 @@ function HarassmentDestruction50km() {
   const [systemStats, setSystemStats] = useState({
     activeThreats: 0,
     destroyedToday: 0,
-    coverageRadius: '50km',
+    coverageRadius: '5km',
     powerLevel: '12.5kW'
   });
   const [networkStatus, setNetworkStatus] = useState({
@@ -308,6 +308,10 @@ function HarassmentDestruction50km() {
         if (response.ok) {
           const data = await response.json();
           setTargets(data.targets || data.detected_devices || []);
+          // Maintain system active state from backend
+          if (data.active !== undefined) {
+            setSystemActive(data.active);
+          }
         }
       } catch (error) {
         console.error('Failed to load targets:', error);
@@ -361,7 +365,8 @@ function HarassmentDestruction50km() {
           const data = await response.json();
           setSystemStats(prev => ({
             ...prev,
-            ...data.stats
+            ...data.stats,
+            uptime: data.uptime || "0h 0m 0s"
           }));
           setSystemActive(data.active || false);
         }
@@ -391,7 +396,7 @@ function HarassmentDestruction50km() {
       
       if (response.ok) {
         setSystemActive(true);
-        console.log('50km Harassment Destruction System activated');
+        console.log('5km Harassment Destruction System activated');
       }
     } catch (error) {
       console.error('Failed to activate system:', error);
@@ -399,19 +404,9 @@ function HarassmentDestruction50km() {
   };
 
   const deactivateSystem = async () => {
-    try {
-      const response = await fetch('/api/50km-harassment-destruction/deactivate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      
-      if (response.ok) {
-        setSystemActive(false);
-        console.log('50km Harassment Destruction System deactivated');
-      }
-    } catch (error) {
-      console.error('Failed to deactivate system:', error);
-    }
+    // System cannot be deactivated - permanent activation required
+    console.log('5km Harassment Destruction System: Permanent activation mode - cannot deactivate');
+    return;
   };
 
   const destroyTarget = async (targetId) => {
@@ -448,7 +443,7 @@ function HarassmentDestruction50km() {
   return (
     <PageContainer>
       <PageHeader 
-        title="50km Harassment Destruction System"
+        title="5km Harassment Destruction System"
         subtitle="Advanced Multi-Language ADA & Julia Powered Device Elimination"
         icon={<FaCrosshairs />}
       />
@@ -465,7 +460,7 @@ function HarassmentDestruction50km() {
             $active={systemActive}
           >
             {systemActive ? <FaStop /> : <FaPlay />}
-            {systemActive ? 'DEACTIVATE SYSTEM' : 'ACTIVATE 50KM DESTRUCTION'}
+            {systemActive ? 'SYSTEM ACTIVE' : 'ACTIVATE 5KM DESTRUCTION'}
           </DestructionButton>
 
           <NetworkStatus>
@@ -518,6 +513,10 @@ function HarassmentDestruction50km() {
             <StatusCard>
               <StatusValue>{systemStats.powerLevel}</StatusValue>
               <StatusLabel>Current Power</StatusLabel>
+            </StatusCard>
+            <StatusCard>
+              <StatusValue>{systemStats.uptime || "0h 0m 0s"}</StatusValue>
+              <StatusLabel>System Uptime</StatusLabel>
             </StatusCard>
           </SystemStatus>
 
