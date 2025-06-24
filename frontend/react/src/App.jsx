@@ -16,6 +16,7 @@ import DroneDefenseControl from './pages/DroneDefenseControl';
 import SatelliteTracking from './pages/SatelliteTracking';
 import LiveStreetView from './pages/LiveStreetView';
 import LaserWeaponDefense from './pages/LaserWeaponDefense';
+import HarassmentDestruction50km from './pages/HarassmentDestruction50km';
 import PhoneTracker from './pages/PhoneTracker';
 import SecurityStatusDashboard from './pages/SecurityStatusDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -23,7 +24,7 @@ import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
 import AIAssistant from './components/AIAssistant';
 import { globalTheme } from './styles/globalTheme';
-import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone, FaTachometerAlt } from 'react-icons/fa';
+import { FaChevronDown, FaCog, FaShieldAlt, FaBolt, FaRadiation, FaEye, FaBroadcastTower, FaSatellite, FaVideo, FaPhone, FaTachometerAlt, FaCrosshairs } from 'react-icons/fa';
 import './styles/index.css';
 
 // Animations
@@ -261,6 +262,10 @@ function App() {
                       <FaBolt />
                       Laser Weapon Defense
                     </DropdownItem>
+                    <DropdownItem to="/harassment-destruction-50km" onClick={() => setDropdownOpen(false)}>
+                      <FaCrosshairs />
+                      50km Harassment Destruction
+                    </DropdownItem>
                     <DropdownItem to="/phone-tracker" onClick={() => setDropdownOpen(false)}>
                       <FaPhone />
                       UK Phone Tracker
@@ -295,6 +300,7 @@ function App() {
                 <Route path="/satellite-tracking" element={<SatelliteTracking />} />
                 <Route path="/live-street-view" element={<LiveStreetView />} />
                 <Route path="/laser-weapon-defense" element={<LaserWeaponDefense />} />
+                <Route path="/harassment-destruction-50km" element={<HarassmentDestruction50km />} />
                 <Route path="/phone-tracker" element={<PhoneTracker />} />
                 <Route path="/security-dashboard" element={<SecurityStatusDashboard />} />
               </Routes>
