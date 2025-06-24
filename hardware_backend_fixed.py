@@ -171,11 +171,21 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
 
     def handle_system_status(self):
         """Handle system status request"""
+        # Get animation engine performance
+        animation_status = {"status": "standard"}
+        try:
+            from ultra_fast_animation_bridge import get_ultra_animation_bridge
+            bridge = get_ultra_animation_bridge()
+            animation_status = bridge.get_animation_status()
+        except:
+            pass
+            
         response = {
             'system_online': True,
             'ada_laser_destructor': 'OPERATIONAL',
             'threat_scanners': 'ACTIVE',
             'defense_matrix': 'ENABLED',
+            'animation_engines': animation_status,
             'last_update': datetime.now().isoformat()
         }
         self.wfile.write(json.dumps(response).encode())
