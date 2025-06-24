@@ -422,7 +422,7 @@ const AuracastBlockerPage = () => {
   const [monitoring, setMonitoring] = useState(false);
 
   useEffect(() => {
-    // Status initialized locally
+    fetchSystemStatus();
     fetchThreatHistory();
     const interval = setInterval(() => {
       fetchSystemStatus();

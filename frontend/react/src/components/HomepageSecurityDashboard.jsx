@@ -263,10 +263,8 @@ export default function HomepageSecurityDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Status updated via useEffect
-    const interval = setInterval(() => {
-      // Status updated locally every 10 seconds
-    }, 10000);
+    fetchSystemStatus();
+    const interval = setInterval(fetchSystemStatus, 10000); // Update every 10 seconds
     return () => clearInterval(interval);
   }, []);
 
