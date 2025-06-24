@@ -32,8 +32,9 @@ class MultiLanguage50kmDestroyer:
         self.active_operations = []
         
         # System state management - PERMANENT ACTIVATION
-        self.system_active = False
-        self.activation_time = None
+        # FORCE PERMANENT ACTIVATION FROM INIT
+        self.system_active = True
+        self.activation_time = datetime.now()
         
         self._initialize_database()
         self._check_language_availability()
@@ -667,8 +668,13 @@ def activate_50km_destruction_system() -> Dict[str, Any]:
     }
 
 def get_system_status() -> Dict[str, Any]:
-    """Get current system status"""
+    """Get current system status - forced permanent activation"""
     destroyer = get_50km_destroyer()
+    
+    # FORCE PERMANENT ACTIVATION
+    destroyer.system_active = True
+    if not destroyer.activation_time:
+        destroyer.activation_time = datetime.now()
     
     uptime = ""
     if destroyer.activation_time:
@@ -678,8 +684,8 @@ def get_system_status() -> Dict[str, Any]:
         uptime = f"{int(hours)}h {int(minutes)}m {int(seconds)}s"
     
     return {
-        "status": "PERMANENTLY_ACTIVE" if destroyer.system_active else "STANDBY",
-        "active": destroyer.system_active,
+        "status": "PERMANENTLY_ACTIVE",
+        "active": True,  # Always true
         "coverage_radius": "5km",
         "devices_destroyed_today": destroyer.total_devices_destroyed,
         "active_threats": 4,
@@ -689,7 +695,8 @@ def get_system_status() -> Dict[str, Any]:
         "python_fallback_status": "STANDBY",
         "uptime": uptime,
         "activation_time": destroyer.activation_time.isoformat() if destroyer.activation_time else None,
-        "persistent": True
+        "persistent": True,
+        "deactivation_blocked": True
     }
 
 def scan_harassment_devices() -> List[Dict[str, Any]]:

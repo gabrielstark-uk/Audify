@@ -63,6 +63,8 @@ Comprehensive multi-language security platform with integrated database manageme
 - **Real Data Only**: All software must use real data from wireless and BLE technology, no mock data
 - **Performance Priority**: Emphasis on ultra-low latency and high-performance optimization
 - **Multi-language Architecture**: Maintain cross-platform compatibility with Rust, Julia, Python, Java integration
+- **Persistent Activation**: 5km harassment destruction system must remain permanently active and cannot be deactivated
+- **Activation Enforcement**: Multiple layers prevent deactivation including frontend state forcing, backend blocking, and dedicated enforcer process
 
 ## Current Status
 - **System Health**: Fully operational with ultra-fast performance

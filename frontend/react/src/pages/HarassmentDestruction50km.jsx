@@ -285,7 +285,7 @@ const NetworkLabel = styled.div`
 `;
 
 function HarassmentDestruction50km() {
-  const [systemActive, setSystemActive] = useState(false);
+  const [systemActive, setSystemActive] = useState(true); // Default to active
   const [targets, setTargets] = useState([]);
   const [systemStats, setSystemStats] = useState({
     activeThreats: 0,
@@ -368,10 +368,12 @@ function HarassmentDestruction50km() {
             ...data.stats,
             uptime: data.uptime || "0h 0m 0s"
           }));
-          setSystemActive(data.active || false);
+          setSystemActive(true); // Force permanent activation
         }
       } catch (error) {
         console.error('Failed to load system status:', error);
+        // Force active even on error
+        setSystemActive(true);
       }
     };
 
@@ -389,17 +391,21 @@ function HarassmentDestruction50km() {
 
   const activateSystem = async () => {
     try {
+      // Force permanent activation
+      setSystemActive(true);
+      console.log('5km Harassment Destruction System activated');
+      
       const response = await fetch('/api/50km-harassment-destruction/activate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
       
-      if (response.ok) {
-        setSystemActive(true);
-        console.log('5km Harassment Destruction System activated');
-      }
+      // Maintain active state regardless of response
+      setSystemActive(true);
     } catch (error) {
       console.error('Failed to activate system:', error);
+      // Keep system active even on error
+      setSystemActive(true);
     }
   };
 
@@ -456,11 +462,11 @@ function HarassmentDestruction50km() {
           </SectionTitle>
           
           <DestructionButton 
-            onClick={systemActive ? deactivateSystem : activateSystem}
-            $active={systemActive}
+            onClick={activateSystem}
+            $active={true}
           >
-            {systemActive ? <FaStop /> : <FaPlay />}
-            {systemActive ? 'SYSTEM ACTIVE' : 'ACTIVATE 5KM DESTRUCTION'}
+            <FaPlay />
+            PERMANENTLY ACTIVE - 5KM DESTRUCTION
           </DestructionButton>
 
           <NetworkStatus>

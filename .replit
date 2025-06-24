@@ -45,6 +45,10 @@ args = "Clean Backend API"
 task = "workflow.run"
 args = "Ultra-Fast Animation Engine"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Permanent Activation Enforcer"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -97,6 +101,14 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python animation_latency_optimizer.py"
+
+[[workflows.workflow]]
+name = "Permanent Activation Enforcer"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python permanent_activation_enforcer.py"
 
 [[ports]]
 localPort = 3002
