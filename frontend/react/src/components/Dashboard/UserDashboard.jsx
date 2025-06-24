@@ -111,6 +111,52 @@ const MainContent = styled.main`
   padding: 30px 20px;
 `;
 
+const Content = styled.div`
+  animation: ${fadeIn} 0.5s ease-out;
+`;
+
+const TabNavigation = styled.div`
+  display: flex;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 30px;
+  overflow-x: auto;
+  
+  &::-webkit-scrollbar {
+    height: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 245, 255, 0.5);
+    border-radius: 2px;
+  }
+`;
+
+const TabButton = styled.button`
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 15px 25px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  white-space: nowrap;
+  
+  &:hover {
+    color: white;
+    border-bottom-color: rgba(255, 255, 255, 0.3);
+  }
+  
+  ${props => props.$active && `
+    color: #00f5ff;
+    border-bottom-color: #00f5ff;
+  `}
+`;
+
 const WelcomeSection = styled.div`
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(20px);
@@ -188,7 +234,16 @@ export default function UserDashboard({ user, onLogout }) {
     onLogout();
   };
 
-  const renderTabContent = () => {
+  const tabs = [
+    { id: 'overview', label: 'Security Overview' },
+    { id: 'devices', label: 'Device Manager' },
+    { id: 'threats', label: 'Threat Analytics' },
+    { id: 'profile', label: 'User Profile' },
+    { id: 'pricing', label: 'Pricing Plans' },
+    { id: 'ionosphere', label: 'Ionosphere Beam Control' }
+  ];
+
+  const renderContent = () => {
     if (loading) {
       return (
         <div style={{ textAlign: 'center', padding: '50px' }}>
@@ -199,15 +254,10 @@ export default function UserDashboard({ user, onLogout }) {
 
     switch (activeTab) {
       case 'overview':
-        return (
-          <>
-            <SecurityOverview data={dashboardData} />
-            <IonosphereBeamControl />
-          </>
-        );
+        return <SecurityOverview data={dashboardData} />;
       case 'devices':
         return <DeviceManager user={user} />;
-      case 'analytics':
+      case 'threats':
         return <ThreatAnalytics user={user} />;
       case 'profile':
         return <UserProfile user={user} />;
@@ -216,12 +266,7 @@ export default function UserDashboard({ user, onLogout }) {
       case 'ionosphere':
         return <IonosphereBeamControl />;
       default:
-        return (
-          <>
-            <SecurityOverview data={dashboardData} />
-            <IonosphereBeamControl />
-          </>
-        );
+        return <SecurityOverview data={dashboardData} />;
     }
   };
 
@@ -229,70 +274,28 @@ export default function UserDashboard({ user, onLogout }) {
     <DashboardContainer>
       <Header>
         <HeaderContent>
-          <Logo>Quantum Security Platform</Logo>
-          
-          <Navigation>
-            <NavButton 
-              $active={activeTab === 'overview'} 
-              onClick={() => setActiveTab('overview')}
-            >
-              Security Overview
-            </NavButton>
-            <NavButton 
-              $active={activeTab === 'devices'} 
-              onClick={() => setActiveTab('devices')}
-            >
-              Device Manager
-            </NavButton>
-            <NavButton 
-              $active={activeTab === 'analytics'} 
-              onClick={() => setActiveTab('analytics')}
-            >
-              Threat Analytics
-            </NavButton>
-            <NavButton 
-              $active={activeTab === 'profile'} 
-              onClick={() => setActiveTab('profile')}
-            >
-              Profile
-            </NavButton>
-            <NavButton 
-              $active={activeTab === 'pricing'} 
-              onClick={() => setActiveTab('pricing')}
-            >
-              Pricing Plans
-            </NavButton>
-            <NavButton 
-              $active={activeTab === 'ionosphere'} 
-              onClick={() => setActiveTab('ionosphere')}
-            >
-              Ionosphere Beams
-            </NavButton>
-          </Navigation>
-          
+          <Logo>QuantumSec Pro</Logo>
           <UserInfo>
-            <UserName>Welcome, {user?.full_name || user?.username}</UserName>
-            <UserRole>{user?.subscription_plan?.toUpperCase() || 'FREE'}</UserRole>
+            <span>Welcome, {user.username}</span>
             <LogoutButton onClick={handleLogout}>Logout</LogoutButton>
           </UserInfo>
         </HeaderContent>
       </Header>
 
       <MainContent>
-        {activeTab === 'overview' && (
-          <WelcomeSection>
-            <WelcomeTitle>Defense Matrix Active</WelcomeTitle>
-            <WelcomeSubtitle>
-              Your quantum security systems are operational and protecting your digital assets
-            </WelcomeSubtitle>
-            <StatusIndicator>
-              <StatusDot />
-              All Systems Operational
-            </StatusIndicator>
-          </WelcomeSection>
-        )}
+        <TabNavigation>
+          {tabs.map(tab => (
+            <TabButton
+              key={tab.id}
+              $active={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+            </TabButton>
+          ))}
+        </TabNavigation>
 
-        {renderTabContent()}
+        {renderContent()}
       </MainContent>
     </DashboardContainer>
   );
