@@ -100,27 +100,17 @@ function App() {
     );
   }
 
-  // If user is authenticated, show dashboard
-  if (user && authToken) {
-    return <UserDashboard user={user} onLogout={handleLogout} />;
-  }
+  // Bypass authentication - directly show dashboard
+  const guestUser = {
+    id: 'guest',
+    username: 'Guest User',
+    email: 'guest@quantum-security.com',
+    role: 'admin',
+    subscription_tier: 'quantum_elite',
+    created_at: new Date().toISOString()
+  };
 
-  // If not authenticated, show login/register forms
-  if (authMode === 'register') {
-    return (
-      <RegisterForm 
-        onRegister={handleRegister}
-        onSwitchToLogin={switchToLogin}
-      />
-    );
-  }
-
-  return (
-    <LoginForm 
-      onLogin={handleLogin}
-      onSwitchToRegister={switchToRegister}
-    />
-  );
+  return <UserDashboard user={guestUser} onLogout={handleLogout} />;
 }
 
 export default App;

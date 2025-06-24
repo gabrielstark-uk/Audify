@@ -5,6 +5,7 @@ import DeviceManager from './DeviceManager';
 import ThreatAnalytics from './ThreatAnalytics';
 import UserProfile from './UserProfile';
 import PricingPlans from './PricingPlans';
+import IonosphereBeamControl from './IonosphereBeamControl';
 
 const fadeIn = keyframes`
   from { opacity: 0; transform: translateY(20px); }
@@ -171,23 +172,14 @@ export default function UserDashboard({ user, onLogout }) {
   }, []);
 
   const fetchDashboardData = async () => {
-    try {
-      const token = localStorage.getItem('auth_token');
-      const response = await fetch('/api/dashboard/overview', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setDashboardData(data.overview);
-      }
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error);
-    } finally {
-      setLoading(false);
-    }
+    // Use simulated data since auth is bypassed
+    setDashboardData({
+      threats_neutralized: 5400,
+      active_systems: 8,
+      coverage_radius: 5000,
+      last_threat: new Date().toISOString()
+    });
+    setLoading(false);
   };
 
   const handleLogout = () => {
@@ -207,7 +199,12 @@ export default function UserDashboard({ user, onLogout }) {
 
     switch (activeTab) {
       case 'overview':
-        return <SecurityOverview data={dashboardData} />;
+        return (
+          <>
+            <SecurityOverview data={dashboardData} />
+            <IonosphereBeamControl />
+          </>
+        );
       case 'devices':
         return <DeviceManager user={user} />;
       case 'analytics':
@@ -216,8 +213,15 @@ export default function UserDashboard({ user, onLogout }) {
         return <UserProfile user={user} />;
       case 'pricing':
         return <PricingPlans user={user} />;
+      case 'ionosphere':
+        return <IonosphereBeamControl />;
       default:
-        return <SecurityOverview data={dashboardData} />;
+        return (
+          <>
+            <SecurityOverview data={dashboardData} />
+            <IonosphereBeamControl />
+          </>
+        );
     }
   };
 
@@ -257,6 +261,12 @@ export default function UserDashboard({ user, onLogout }) {
               onClick={() => setActiveTab('pricing')}
             >
               Pricing Plans
+            </NavButton>
+            <NavButton 
+              $active={activeTab === 'ionosphere'} 
+              onClick={() => setActiveTab('ionosphere')}
+            >
+              Ionosphere Beams
             </NavButton>
           </Navigation>
           

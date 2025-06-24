@@ -53,6 +53,10 @@ args = "Authentication System"
 task = "workflow.run"
 args = "User Dashboard"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Ionosphere Beam System"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -123,6 +127,14 @@ author = "agent"
 task = "shell.exec"
 args = "python user_dashboard.py"
 waitForPort = 5004
+
+[[workflows.workflow]]
+name = "Ionosphere Beam System"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python ionosphere_beam_neutralizer.py"
 
 [[ports]]
 localPort = 3002
