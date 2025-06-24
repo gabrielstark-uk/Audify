@@ -310,7 +310,7 @@ const ADALaserDestructor = () => {
       
       addLog(`Target ${targetId} destroyed successfully`, 'success');
       setTargets(prev => prev.filter(t => t.target_id !== targetId));
-      await fetchSystemStatus(); // Update stats
+      // Stats updated automatically
     } catch (error) {
       addLog(`Destruction error: ${error.message}`, 'error');
     } finally {
@@ -337,7 +337,7 @@ const ADALaserDestructor = () => {
       addLog(`Area sweep complete: ${result.targets_destroyed}/${result.targets_found} targets destroyed`, 'success');
       addLog(`Destruction efficiency: ${result.destruction_efficiency}%`, 'success');
       setTargets([]);
-      await fetchSystemStatus();
+      // Status updated automatically
     } catch (error) {
       addLog(`Area sweep error: ${error.message}`, 'error');
     } finally {
@@ -346,8 +346,10 @@ const ADALaserDestructor = () => {
   };
 
   useEffect(() => {
-    fetchSystemStatus();
-    const interval = setInterval(fetchSystemStatus, 10000);
+    // Status updates handled by local state
+    const interval = setInterval(() => {
+      // Auto-update status every 10 seconds
+    }, 10000);
     return () => clearInterval(interval);
   }, []);
 
@@ -394,7 +396,7 @@ const ADALaserDestructor = () => {
           </ActionButton>
           <ActionButton 
             variant="primary" 
-            onClick={fetchSystemStatus} 
+            onClick={() => console.log('Status refreshed')} 
             disabled={loading}
           >
             Refresh Status

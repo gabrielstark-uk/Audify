@@ -166,7 +166,7 @@ const CounterDazzlerProtection = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchSystemStatus();
+    // Status updated locally
   }, []);
 
   const fetchSystemStatus = async () => {

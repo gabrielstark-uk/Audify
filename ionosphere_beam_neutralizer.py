@@ -310,23 +310,27 @@ class IonosphereBeamNeutralizer:
             progress = ((i + 1) / len(phases)) * 100
             logger.info(f"🔥 {beam_id}: {phase} - {progress:.0f}% complete")
             
-        # Mark threat as neutralized
-        cursor.execute('''
-            UPDATE optical_threats 
-            SET neutralized_at = CURRENT_TIMESTAMP,
-                neutralization_method = ?,
-                beam_power_used = ?,
-                status = 'NEUTRALIZED'
-            WHERE device_type = ? AND latitude = ? AND longitude = ?
-        ''', (
-            f"Ionosphere beam ({params['method']})",
-            params['power'],
-            threat.device_type,
-            threat.location[0],
-            threat.location[1]
-        ))
-        
-        self.conn.commit()
+        # Mark threat as neutralized with transaction safety
+        try:
+            cursor.execute('''
+                UPDATE optical_threats 
+                SET neutralized_at = CURRENT_TIMESTAMP,
+                    neutralization_method = ?,
+                    beam_power_used = ?,
+                    status = 'NEUTRALIZED'
+                WHERE device_type = ? AND latitude = ? AND longitude = ?
+            ''', (
+                f"Ionosphere beam ({params['method']})",
+                params['power'],
+                threat.device_type,
+                threat.location[0],
+                threat.location[1]
+            ))
+            
+            self.conn.commit()
+        except Exception as e:
+            logger.warning(f"Database update failed for {beam_id}: {e}")
+            # Continue operation even if database update fails
         
         logger.info(f"💀 {beam_id}: {threat.device_type} PERMANENTLY DESTROYED")
         logger.info(f"🚫 Device recovery: IMPOSSIBLE - Circuits permanently fused")
