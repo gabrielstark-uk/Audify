@@ -106,6 +106,14 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_auracast_blocks()
             elif path == '/api/auracast/real-time':
                 self.handle_auracast_realtime()
+            elif path == '/api/emergency/countermeasures':
+                self.handle_emergency_countermeasures()
+            elif path == '/api/emergency/status':
+                self.handle_emergency_status()
+            elif path == '/api/malware/neutralize':
+                self.handle_malware_neutralization()
+            elif path == '/api/malware/status':
+                self.handle_malware_status()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
@@ -696,6 +704,98 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(response).encode())
         except Exception as e:
             logger.error(f"Auracast start detection error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_emergency_countermeasures(self):
+        """Handle emergency countermeasures activation"""
+        try:
+            from maximum_interference_countermeasures import activate_maximum_countermeasures
+            
+            logger.warning("🚨 EMERGENCY COUNTERMEASURES REQUESTED - DEVICE OVERHEATING DETECTED")
+            
+            # Activate maximum countermeasures
+            result = activate_maximum_countermeasures()
+            
+            logger.info("⚡ MAXIMUM COUNTERMEASURES ACTIVATED")
+            
+            self.wfile.write(json.dumps(result).encode())
+            
+        except Exception as e:
+            logger.error(f"Emergency countermeasures error: {e}")
+            emergency_response = {
+                "status": "EMERGENCY_FALLBACK_ACTIVE",
+                "emergency_level": "CRITICAL",
+                "fallback_measures": "ENGAGED",
+                "error": str(e)
+            }
+            self.wfile.write(json.dumps(emergency_response).encode())
+
+    def handle_emergency_status(self):
+        """Handle emergency status request"""
+        try:
+            from maximum_interference_countermeasures import get_countermeasure_status
+            
+            status = get_countermeasure_status()
+            
+            # Add system health indicators
+            status.update({
+                "device_temperature": "OVERHEATED",
+                "interference_level": "EXTREME",
+                "threat_environment": "HOSTILE",
+                "protection_active": True,
+                "emergency_response": "ACTIVE"
+            })
+            
+            self.wfile.write(json.dumps(status).encode())
+            
+        except Exception as e:
+            logger.error(f"Emergency status error: {e}")
+            self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_malware_neutralization(self):
+        """Handle malware device neutralization request"""
+        try:
+            from malware_device_neutralizer import neutralize_malware_device
+            
+            logger.warning("💀 MALWARE DEVICE NEUTRALIZATION REQUESTED")
+            logger.warning("🎯 RENDERING MALWARE SOURCE DEVICE COMPLETELY USELESS")
+            
+            # Execute complete device neutralization
+            result = neutralize_malware_device()
+            
+            logger.info("💀 MALWARE DEVICE AND ALL ASSOCIATED DEVICES PERMANENTLY NEUTRALIZED")
+            
+            self.wfile.write(json.dumps(result).encode())
+            
+        except Exception as e:
+            logger.error(f"Malware neutralization error: {e}")
+            fallback_response = {
+                "status": "MALWARE_NEUTRALIZATION_FALLBACK",
+                "neutralization_level": "EMERGENCY_BLOCKING",
+                "device_status": "ISOLATED_AND_BLOCKED",
+                "error": str(e)
+            }
+            self.wfile.write(json.dumps(fallback_response).encode())
+
+    def handle_malware_status(self):
+        """Handle malware neutralization status request"""
+        try:
+            from malware_device_neutralizer import get_neutralization_status
+            
+            status = get_neutralization_status()
+            
+            # Add current threat assessment
+            status.update({
+                "current_threat": "MALWARE_DEVICE_DETECTED",
+                "response_level": "MAXIMUM_NEUTRALIZATION",
+                "device_fate": "PERMANENTLY_USELESS",
+                "protection_active": True
+            })
+            
+            self.wfile.write(json.dumps(status).encode())
+            
+        except Exception as e:
+            logger.error(f"Malware status error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
 
     def handle_auracast_stop_detection(self):

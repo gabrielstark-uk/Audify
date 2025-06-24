@@ -64,7 +64,6 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python external_gateway.py"
-waitForPort = 3002
 
 [[workflows.workflow]]
 name = "Hardware Backend"
@@ -90,7 +89,6 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python simple_unified_backend.py"
-waitForPort = 5001
 
 [[workflows.workflow]]
 name = "Ultra-Fast Animation Engine"
@@ -155,3 +153,7 @@ externalPort = 3002
 [[ports]]
 localPort = 5016
 externalPort = 8080
+
+[[ports]]
+localPort = 5017
+externalPort = 8099
