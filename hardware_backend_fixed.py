@@ -136,6 +136,20 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_maximum_defense_activation()
             elif path == '/api/maximum-defense/status':
                 self.handle_maximum_defense_status()
+            elif path == '/api/auth/register':
+                self.proxy_to_auth_system('POST')
+            elif path == '/api/auth/login':
+                self.proxy_to_auth_system('POST')
+            elif path == '/api/auth/logout':
+                self.proxy_to_auth_system('POST')
+            elif path == '/api/auth/verify-token':
+                self.proxy_to_auth_system('POST')
+            elif path == '/api/auth/user-profile':
+                self.proxy_to_auth_system('GET')
+            elif path == '/api/pricing/plans':
+                self.proxy_to_auth_system('GET')
+            elif path.startswith('/api/dashboard/'):
+                self.proxy_to_dashboard()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
@@ -1293,6 +1307,94 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
         except Exception as e:
             logger.error(f"Maximum defense status error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def proxy_to_auth_system(self, method='GET'):
+        """Proxy requests to authentication system"""
+        try:
+            import urllib.request
+            import urllib.parse
+            
+            # Get request data
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length) if content_length > 0 else None
+            
+            # Prepare request to auth system
+            auth_url = f"http://localhost:5003{self.path}"
+            
+            req = urllib.request.Request(auth_url, data=post_data, method=method)
+            
+            # Copy headers
+            for header, value in self.headers.items():
+                if header.lower() not in ['host', 'content-length']:
+                    req.add_header(header, value)
+                    
+            if post_data:
+                req.add_header('Content-Type', 'application/json')
+                req.add_header('Content-Length', str(len(post_data)))
+            
+            # Make request
+            with urllib.request.urlopen(req) as response:
+                response_data = response.read()
+                
+                # Send response
+                self.send_response(response.getcode())
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+                self.end_headers()
+                
+                self.wfile.write(response_data)
+                
+        except Exception as e:
+            logger.error(f"Auth proxy error: {e}")
+            self.send_response(500)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps({'error': 'Authentication service unavailable'}).encode())
+
+    def proxy_to_dashboard(self):
+        """Proxy requests to dashboard system"""
+        try:
+            import urllib.request
+            
+            # Get request data
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length) if content_length > 0 else None
+            
+            # Prepare request to dashboard system
+            dashboard_url = f"http://localhost:5004{self.path}"
+            
+            req = urllib.request.Request(dashboard_url, data=post_data, method=self.command)
+            
+            # Copy headers
+            for header, value in self.headers.items():
+                if header.lower() not in ['host', 'content-length']:
+                    req.add_header(header, value)
+                    
+            if post_data:
+                req.add_header('Content-Length', str(len(post_data)))
+            
+            # Make request
+            with urllib.request.urlopen(req) as response:
+                response_data = response.read()
+                
+                # Send response
+                self.send_response(response.getcode())
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+                self.end_headers()
+                
+                self.wfile.write(response_data)
+                
+        except Exception as e:
+            logger.error(f"Dashboard proxy error: {e}")
+            self.send_response(500)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(json.dumps({'error': 'Dashboard service unavailable'}).encode())
 
     def handle_auracast_stop_detection(self):
         """Stop auracast detection"""

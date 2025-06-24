@@ -45,6 +45,14 @@ args = "Clean Backend API"
 task = "workflow.run"
 args = "Ultra-Fast Animation Engine"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Authentication System"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "User Dashboard"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -97,6 +105,24 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python animation_latency_optimizer.py"
+
+[[workflows.workflow]]
+name = "Authentication System"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python auth_system.py"
+waitForPort = 5003
+
+[[workflows.workflow]]
+name = "User Dashboard"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python user_dashboard.py"
+waitForPort = 5004
 
 [[ports]]
 localPort = 3002
