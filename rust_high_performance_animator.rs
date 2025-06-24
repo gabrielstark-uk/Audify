@@ -292,15 +292,17 @@ impl ThreatAnimationCoordinator {
             .map(|(_, _, _, _, threat_type)| threat_type.clone())
             .collect();
 
+        let current_time = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs_f64();
+            
         let frame = AnimationFrame {
-            timestamp: std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_secs_f64(),
+            timestamp: current_time,
             threat_positions: positions,
             threat_intensities: intensities,
             threat_types: types,
-            frame_id: (time * 1000.0) as u64,
+            frame_id: (current_time * 1000.0) as u64,
         };
 
         // This would need to be made mutable or use interior mutability

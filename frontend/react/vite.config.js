@@ -49,6 +49,14 @@ export default defineConfig(({ command, mode }) => {
       
       // Proxy API requests to the Flask backend
       proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:5002',
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+          timeout: 60000,
+          rewrite: (path) => path.replace(/^\/api/, '/api')
+        },
         '/api/street': {
           target: 'http://localhost:5006',
           changeOrigin: true,
