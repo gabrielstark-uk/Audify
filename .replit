@@ -49,6 +49,14 @@ args = "Unified Protection Systems"
 task = "workflow.run"
 args = "Integrated Backend Services"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Manual Defense Activation"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "20km Auracast Scanner"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -111,6 +119,22 @@ author = "agent"
 task = "shell.exec"
 args = "python simple_unified_backend.py & python continuous_24_7_neutralizer.py"
 waitForPort = 5001
+
+[[workflows.workflow]]
+name = "Manual Defense Activation"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python manual_defense_activation.py"
+
+[[workflows.workflow]]
+name = "20km Auracast Scanner"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python auracast_20km_scanner.py"
 
 [[ports]]
 localPort = 3002

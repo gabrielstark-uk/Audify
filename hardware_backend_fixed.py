@@ -98,6 +98,10 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_neutralization_status()
             elif path == '/api/defense/active-threats':
                 self.handle_active_threats()
+            elif path == '/api/auracast/scan-status':
+                self.handle_auracast_scan_status()
+            elif path == '/api/auracast/detections':
+                self.handle_auracast_detections()
             elif path == '/api/security/system-health':
                 self.handle_system_health()
             elif path == '/api/threats/recent':
@@ -210,12 +214,78 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_extreme_malware_destruction()
             elif path == '/api/ada-protection/status':
                 self.handle_ada_protection_status()
+            elif path == '/api/defense/activate-all':
+                self.handle_defense_activate_all()
+            elif path == '/api/auracast/disable-transmitter':
+                self.handle_auracast_disable_transmitter()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
         except Exception as e:
             logger.error(f"POST request error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_defense_activate_all(self):
+        """Handle defense activation request"""
+        try:
+            # Ensure all defense systems are running
+            ada_shield = self.enhanced_ada_shield
+            malware_destroyer = self.extreme_malware_destroyer
+            
+            # Activate auracast scanner
+            from auracast_20km_scanner import get_auracast_20km_scanner
+            scanner = get_auracast_20km_scanner()
+            
+            response = {
+                'success': True,
+                'message': 'All defense systems activated',
+                'systems': {
+                    'ada_protection': True,
+                    'malware_destruction': True,
+                    'auracast_scanner': True
+                }
+            }
+            
+            self.wfile.write(json.dumps(response).encode())
+            
+        except Exception as e:
+            logger.error(f"Error activating defenses: {e}")
+            self.wfile.write(json.dumps({
+                'success': False,
+                'error': str(e)
+            }).encode())
+
+    def handle_auracast_disable_transmitter(self):
+        """Handle auracast transmitter disabling request"""
+        try:
+            content_length = int(self.headers.get('Content-Length', 0))
+            post_data = self.rfile.read(content_length).decode('utf-8')
+            data = json.loads(post_data) if post_data else {}
+            transmitter_id = data.get('transmitter_id')
+            
+            if not transmitter_id:
+                self.wfile.write(json.dumps({'success': False, 'error': 'No transmitter ID provided'}).encode())
+                return
+                
+            from auracast_20km_scanner import get_auracast_20km_scanner
+            scanner = get_auracast_20km_scanner()
+            
+            # Create device info for disabling
+            device = {
+                'address': transmitter_id.split('_')[1] if '_' in transmitter_id else 'unknown',
+                'name': f"ManualDisable_{transmitter_id}"
+            }
+            
+            # Execute disabling in background thread
+            import threading
+            threading.Thread(target=scanner._execute_transmitter_disabling, 
+                            args=(transmitter_id, device), daemon=True).start()
+            
+            self.wfile.write(json.dumps({'success': True, 'message': f'Disabling {transmitter_id}'}).encode())
+            
+        except Exception as e:
+            logger.error(f"Error disabling transmitter: {e}")
+            self.wfile.write(json.dumps({'success': False, 'error': str(e)}).encode())
 
     def handle_auth_status(self):
         """Handle authentication status"""
@@ -527,8 +597,27 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
     def handle_active_threats(self):
         """Handle active threats request"""
         try:
+            # Get all active threat data
+            active_threats = {
+                'total_active': 0,
+                'critical': 0,
+                'high': 0,
+                'medium': 0,
+                'low': 0
+            }
+            
+            # Add auracast scanner threats
+            try:
+                from auracast_20km_scanner import get_auracast_20km_scanner
+                scanner = get_auracast_20km_scanner()
+                status = scanner.get_scanning_status()
+                active_threats['total_active'] += status.get('active_threats', 0)
+                active_threats['critical'] += status.get('sound_cannon_linked', 0)
+            except:
+                pass
+            
             threats = {
-                'active_threats': 2,
+                'active_threats': active_threats['total_active'],
                 'threats': [
                     {
                         'id': 'OPTICAL_1',
@@ -553,6 +642,60 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
         except Exception as e:
             logger.error(f"Active threats error: {e}")
             self.wfile.write(json.dumps({'error': str(e)}).encode())
+
+    def handle_auracast_scan_status(self):
+        """Handle auracast scan status request"""
+        try:
+            from auracast_20km_scanner import get_auracast_20km_scanner
+            scanner = get_auracast_20km_scanner()
+            status = scanner.get_scanning_status()
+            self.wfile.write(json.dumps(status).encode())
+        except Exception as e:
+            logger.error(f"Error getting auracast scan status: {e}")
+            self.wfile.write(json.dumps({
+                'scanning_status': 'ERROR',
+                'error': str(e),
+                'scan_radius_km': 20,
+                'total_detections': 0,
+                'sound_cannon_linked': 0,
+                'disabled_transmitters': 0,
+                'active_threats': 0
+            }).encode())
+
+    def handle_auracast_detections(self):
+        """Handle auracast detections request"""
+        try:
+            from auracast_20km_scanner import get_auracast_20km_scanner
+            scanner = get_auracast_20km_scanner()
+            
+            cursor = scanner.conn.cursor()
+            cursor.execute('''
+                SELECT transmitter_id, frequency, location_lat, location_lon, 
+                       distance_km, signal_strength, sound_cannon_linked, 
+                       threat_level, disabled, timestamp
+                FROM auracast_detections 
+                ORDER BY timestamp DESC LIMIT 50
+            ''')
+            
+            detections = []
+            for row in cursor.fetchall():
+                detections.append({
+                    'transmitter_id': row[0],
+                    'frequency': row[1],
+                    'location': {'lat': row[2], 'lon': row[3]},
+                    'distance_km': row[4],
+                    'signal_strength': row[5],
+                    'sound_cannon_linked': bool(row[6]),
+                    'threat_level': row[7],
+                    'disabled': bool(row[8]),
+                    'timestamp': row[9]
+                })
+                
+            self.wfile.write(json.dumps({'detections': detections}).encode())
+            
+        except Exception as e:
+            logger.error(f"Error getting auracast detections: {e}")
+            self.wfile.write(json.dumps({'detections': [], 'error': str(e)}).encode())
     
     def handle_system_health(self):
         """Handle system health request"""

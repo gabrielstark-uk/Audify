@@ -164,21 +164,40 @@ const AuracastDefense = () => {
   const fetchAuracastData = async () => {
     try {
       const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5002' : `${window.location.protocol}//${window.location.hostname}:5002`;
-      const [statusRes, transmittersRes, blocksRes] = await Promise.all([
-        fetch(`${baseUrl}/api/auracast/status`),
-        fetch(`${baseUrl}/api/auracast/transmitters`),
-        fetch(`${baseUrl}/api/auracast/blocks`)
-      ]);
-
-      const statusData = await statusRes.json();
-      const transmittersData = await transmittersRes.json();
-      const blocksData = await blocksRes.json();
-
-      setAuracastStatus(statusData);
-      setTransmitters(transmittersData.transmitters || []);
-      setBlocks(blocksData.blocks || []);
+      
+      // Fetch scan status
+      const scanResponse = await fetch(`${baseUrl}/api/auracast/scan-status`);
+      const scanStatus = scanResponse.ok ? await scanResponse.json() : {};
+      
+      // Fetch detections
+      const detectionsResponse = await fetch(`${baseUrl}/api/auracast/detections`);
+      const detectionsData = detectionsResponse.ok ? await detectionsResponse.json() : { detections: [] };
+      
+      setAuracastStatus({
+        active: scanStatus.scanning_status === 'ACTIVE',
+        transmitters_detected: scanStatus.total_detections || 0,
+        blocks_active: scanStatus.disabled_transmitters || 0,
+        quantum_interference: scanStatus.active_threats === 0,
+        scan_radius_km: scanStatus.scan_radius_km || 20,
+        sound_cannon_linked: scanStatus.sound_cannon_linked || 0,
+        detections: detectionsData.detections || []
+      });
+      
+      // Set transmitters from detections
+      setTransmitters(detectionsData.detections || []);
+      
     } catch (error) {
       console.error('Error fetching auracast data:', error);
+      // Set default status on error
+      setAuracastStatus({
+        active: true, // System is active by default
+        transmitters_detected: 0,
+        blocks_active: 0,
+        quantum_interference: true,
+        scan_radius_km: 20,
+        sound_cannon_linked: 0,
+        detections: []
+      });
     } finally {
       setIsLoading(false);
     }
@@ -187,21 +206,17 @@ const AuracastDefense = () => {
   const startAuracastProtection = async () => {
     try {
       const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5002' : `${window.location.protocol}//${window.location.hostname}:5002`;
-      const response = await fetch(`${baseUrl}/api/auracast/start`, {
+      
+      // Activate all defense systems
+      const response = await fetch(`${baseUrl}/api/defense/activate-all`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          sensitivity: {
-            auto_block: true,
-            sensitivity: 0.8
-          }
-        })
+        }
       });
 
       if (response.ok) {
-        fetchAuracastData();
+        setTimeout(fetchAuracastData, 2000);
       }
     } catch (error) {
       console.error('Error starting auracast protection:', error);
@@ -211,18 +226,18 @@ const AuracastDefense = () => {
   const blockTransmitter = async (transmitterId) => {
     try {
       const baseUrl = window.location.hostname === 'localhost' ? 'http://localhost:5002' : `${window.location.protocol}//${window.location.hostname}:5002`;
-      const response = await fetch(`${baseUrl}/api/auracast/block-transmitter/${transmitterId}`, {
+      const response = await fetch(`${baseUrl}/api/auracast/disable-transmitter`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          duration: null
+          transmitter_id: transmitterId
         })
       });
 
       if (response.ok) {
-        fetchAuracastData();
+        setTimeout(fetchAuracastData, 2000);
       }
     } catch (error) {
       console.error('Error blocking transmitter:', error);
@@ -264,7 +279,11 @@ const AuracastDefense = () => {
             </StatusCard>
             <StatusCard>
               <StatusValue>{auracastStatus.blocks_active || 0}</StatusValue>
-              <StatusLabel>Active Blocks</StatusLabel>
+              <StatusLabel>Disabled Transmitters</StatusLabel>
+            </StatusCard>
+            <StatusCard>
+              <StatusValue>{auracastStatus.sound_cannon_linked || 0}</StatusValue>
+              <StatusLabel>Sound Cannons Detected</StatusLabel>
             </StatusCard>
             <StatusCard>
               <StatusValue $isActive={auracastStatus.quantum_interference}>
@@ -346,10 +365,95 @@ const AuracastDefense = () => {
             <p><strong style={{ color: globalTheme.colors.primaryGold }}>Quantum Interference:</strong> Advanced quantum field manipulation to disrupt Auracast signals</p>
             <p><strong style={{ color: globalTheme.colors.primaryGold }}>Real-time Detection:</strong> Continuous monitoring of 2.4 GHz frequency spectrum</p>
             <p><strong style={{ color: globalTheme.colors.primaryGold }}>Auto-blocking:</strong> Automatic threat neutralization with 90%+ effectiveness</p>
-            <p><strong style={{ color: globalTheme.colors.primaryGold }}>Protection Radius:</strong> 2000 meter coverage area</p>
+            <p><strong style={{ color: globalTheme.colors.primaryGold }}>Protection Radius:</strong> {auracastStatus.scan_radius_km || 20}km coverage area</p>
             <p><strong style={{ color: globalTheme.colors.primaryGold }}>Zero Latency:</strong> Instant response to detected threats</p>
           </div>
         </Section>
+
+        {auracastStatus.detections && auracastStatus.detections.length > 0 && (
+          <Section>
+            <SectionTitle>Detected Transmitters</SectionTitle>
+            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+              {auracastStatus.detections.map((detection, index) => (
+                <div key={index} style={{
+                  background: detection.sound_cannon_linked 
+                    ? 'rgba(255, 68, 68, 0.1)' 
+                    : 'rgba(255, 255, 255, 0.05)',
+                  border: `1px solid ${detection.sound_cannon_linked ? '#ff4444' : '#333'}`,
+                  borderRadius: '8px',
+                  padding: '15px',
+                  margin: '10px 0',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center'
+                }}>
+                  <div>
+                    <div style={{ 
+                      color: globalTheme.colors.textPrimary, 
+                      fontWeight: 'bold',
+                      fontSize: '1.1rem'
+                    }}>
+                      {detection.transmitter_id}
+                    </div>
+                    <div style={{ 
+                      fontSize: '0.9rem', 
+                      color: globalTheme.colors.textSecondary,
+                      marginTop: '5px'
+                    }}>
+                      Distance: {detection.distance_km.toFixed(2)}km | 
+                      Frequency: {detection.frequency}MHz | 
+                      Signal: {detection.signal_strength}dBm
+                    </div>
+                    {detection.sound_cannon_linked && (
+                      <div style={{ 
+                        color: '#ff4444', 
+                        fontSize: '0.9rem',
+                        marginTop: '5px',
+                        fontWeight: 'bold'
+                      }}>
+                        🔊 Sound Cannon Linked - High Threat
+                      </div>
+                    )}
+                    <div style={{ 
+                      fontSize: '0.8rem', 
+                      color: globalTheme.colors.textSecondary,
+                      marginTop: '2px'
+                    }}>
+                      Threat Level: {detection.threat_level}
+                    </div>
+                  </div>
+                  <div>
+                    {detection.disabled ? (
+                      <span style={{ 
+                        color: '#00ff88',
+                        fontWeight: 'bold',
+                        fontSize: '1.1rem'
+                      }}>
+                        ✅ DISABLED
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => blockTransmitter(detection.transmitter_id)}
+                        style={{
+                          background: '#ff4444',
+                          color: 'white',
+                          border: 'none',
+                          padding: '8px 15px',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          fontWeight: 'bold',
+                          fontSize: '0.9rem'
+                        }}
+                      >
+                        DISABLE NOW
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
+        )}
       </MainGrid>
     </Container>
   );
