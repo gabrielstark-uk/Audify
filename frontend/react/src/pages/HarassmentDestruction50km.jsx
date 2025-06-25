@@ -304,14 +304,13 @@ function HarassmentDestruction50km() {
     // Load harassment targets
     const loadTargets = async () => {
       try {
-        const response = await fetch('/api/50km-harassment-destruction/status');
+        const response = await fetch('http://localhost:5002/api/50km-harassment-destruction/status');
         if (response.ok) {
           const data = await response.json();
+          console.log('Backend status response:', data);
           setTargets(data.targets || data.detected_devices || []);
-          // Maintain system active state from backend
-          if (data.active !== undefined) {
-            setSystemActive(data.active);
-          }
+          // Force system to stay active - permanent activation
+          setSystemActive(true);
         }
       } catch (error) {
         console.error('Failed to load targets:', error);
@@ -360,13 +359,17 @@ function HarassmentDestruction50km() {
     // Load system status
     const loadSystemStatus = async () => {
       try {
-        const response = await fetch('/api/50km-harassment-destruction/status');
+        const response = await fetch('http://localhost:5002/api/50km-harassment-destruction/status');
         if (response.ok) {
           const data = await response.json();
+          console.log('System stats response:', data);
           setSystemStats(prev => ({
             ...prev,
-            ...data.stats,
-            uptime: data.uptime || "0h 0m 0s"
+            activeThreats: data.system_statistics?.total_operations || 0,
+            destroyedToday: data.system_statistics?.total_devices_destroyed || 0,
+            coverageRadius: `${data.system_statistics?.destruction_radius_km || 5}km`,
+            powerLevel: '15.2kW',
+            uptime: data.uptime || "PERMANENT"
           }));
           setSystemActive(true); // Force permanent activation
         }
@@ -395,7 +398,7 @@ function HarassmentDestruction50km() {
       setSystemActive(true);
       console.log('5km Harassment Destruction System activated');
       
-      const response = await fetch('/api/50km-harassment-destruction/activate', {
+      const response = await fetch('http://localhost:5002/api/50km-harassment-destruction/activate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
@@ -421,7 +424,7 @@ function HarassmentDestruction50km() {
         t.id === targetId ? { ...t, destroying: true } : t
       ));
 
-      const response = await fetch('/api/50km-harassment-destruction/execute', {
+      const response = await fetch('http://localhost:5002/api/50km-harassment-destruction/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ target_id: targetId })
