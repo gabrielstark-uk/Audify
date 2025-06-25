@@ -394,20 +394,27 @@ function HarassmentDestruction50km() {
 
   const activateSystem = async () => {
     try {
-      // Force permanent activation
       setSystemActive(true);
-      console.log('5km Harassment Destruction System activated');
       
-      const response = await fetch('http://localhost:5002/api/50km-harassment-destruction/activate', {
+      const response = await fetch('http://localhost:5002/api/50km-harassment-destruction/execute', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target_id: 'system_activation' })
       });
       
-      // Maintain active state regardless of response
+      if (response.ok) {
+        const data = await response.json();
+        console.log('50km system activated with destruction results:', data);
+        setSystemStats(prev => ({
+          ...prev,
+          destroyedToday: data.operation_summary?.devices_destroyed || prev.destroyedToday,
+          powerLevel: `${(data.operation_summary?.total_power_watts / 1000).toFixed(1)}kW` || prev.powerLevel
+        }));
+      }
+      
       setSystemActive(true);
     } catch (error) {
       console.error('Failed to activate system:', error);
-      // Keep system active even on error
       setSystemActive(true);
     }
   };
@@ -431,15 +438,23 @@ function HarassmentDestruction50km() {
       });
       
       if (response.ok) {
+        const destructionData = await response.json();
+        console.log('Destruction executed:', destructionData);
+        
+        // Update stats with actual destruction results
+        setSystemStats(prev => ({
+          ...prev,
+          destroyedToday: destructionData.operation_summary?.devices_destroyed || prev.destroyedToday + 1,
+          powerLevel: `${(destructionData.operation_summary?.total_power_watts / 1000).toFixed(1)}kW` || prev.powerLevel,
+          activeThreats: Math.max(0, prev.activeThreats - 1)
+        }));
+        
         // Remove target after destruction
         setTimeout(() => {
           setTargets(prev => prev.filter(t => t.id !== targetId));
-          setSystemStats(prev => ({
-            ...prev,
-            destroyedToday: prev.destroyedToday + 1,
-            activeThreats: Math.max(0, prev.activeThreats - 1)
-          }));
         }, 3000);
+      } else {
+        console.error('Destruction failed:', await response.text());
       }
     } catch (error) {
       console.error('Failed to destroy target:', error);
