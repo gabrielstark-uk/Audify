@@ -49,6 +49,17 @@ export default defineConfig(({ command, mode }) => {
       
       // Proxy API requests to the Flask backend
       proxy: {
+        '/api/optical-harassment': {
+          target: 'http://localhost:5004',
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/api\/optical-harassment/, '/api/optical-harassment'),
+          configure: (proxy, _options) => {
+            proxy.on('error', (err, _req, _res) => {
+              // Silent error handling for optical harassment API
+            });
+          },
+        },
         '/api': {
           target: 'http://127.0.0.1:5002',
           changeOrigin: true,
@@ -93,18 +104,7 @@ export default defineConfig(({ command, mode }) => {
             });
           },
         },
-        '/api': {
-          target: 'http://localhost:5002',
-          changeOrigin: true,
-          secure: false,
-          ws: true,  // Support WebSockets
-          rewrite: (path) => path.replace(/^\/api/, '/api'),
-          configure: (proxy, _options) => {
-            proxy.on('error', (err, _req, _res) => {
-              // Silent error handling
-            });
-          },
-        },
+
       },
     },
     resolve: {

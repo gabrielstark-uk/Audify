@@ -31,19 +31,11 @@ args = "External Gateway"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Hardware Backend"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "20m Interference Destroyer"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "Destruction Reports API"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Unified Protection Systems"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
@@ -56,6 +48,14 @@ args = "Manual Defense Activation"
 [[workflows.workflow.tasks]]
 task = "workflow.run"
 args = "20km Auracast Scanner"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Optical Harassment Neutralizer"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Optical Harassment API"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -78,15 +78,6 @@ task = "shell.exec"
 args = "python external_gateway.py"
 
 [[workflows.workflow]]
-name = "Hardware Backend"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python hardware_backend_fixed.py"
-waitForPort = 5002
-
-[[workflows.workflow]]
 name = "20m Interference Destroyer"
 author = "agent"
 
@@ -102,14 +93,6 @@ author = "agent"
 task = "shell.exec"
 args = "python destruction_reports_api.py"
 waitForPort = 5003
-
-[[workflows.workflow]]
-name = "Unified Protection Systems"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python unified_protection_systems.py"
 
 [[workflows.workflow]]
 name = "Integrated Backend Services"
@@ -135,6 +118,23 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python auracast_20km_scanner.py"
+
+[[workflows.workflow]]
+name = "Optical Harassment Neutralizer"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python optical_harassment_neutralizer.py"
+
+[[workflows.workflow]]
+name = "Optical Harassment API"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python optical_harassment_api.py"
+waitForPort = 5004
 
 [[ports]]
 localPort = 3002

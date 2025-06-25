@@ -29,7 +29,7 @@ class PrecisionInterferenceDestroyer:
         self.destruction_radius = 20  # meters
         self.interference_sources = []
         self.destroyed_sources = []
-        self.destruction_power = 15000  # 15kW base power
+        self.destruction_power = 75000  # 75kW MAXIMUM POWER
         
         # Initialize systems
         self._init_database()
