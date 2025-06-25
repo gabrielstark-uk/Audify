@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Comprehensive Harassment and Stalking Device Destructor
+Comprehensive 50km Protection Shield
 Includes ALL known devices used in harassment and stalking
 Author: Quantum Security Platform
 Date: June 25, 2025
@@ -20,8 +20,8 @@ import random
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-class ComprehensiveHarassmentDestructor:
-    """Comprehensive destructor for ALL known harassment and stalking devices"""
+class ComprehensiveProtectionShield:
+    """Comprehensive protection shield for ALL known harassment and stalking devices"""
     
     def __init__(self):
         self.destruction_radius_km = 5.0
@@ -62,7 +62,9 @@ class ComprehensiveHarassmentDestructor:
             # Surveillance devices
             "WIRELESS_CAMERA", "HIDDEN_MICROPHONE", "GPS_TRACKER", 
             "CELL_TOWER_SIMULATOR", "WIFI_PINEAPPLE", "BLUETOOTH_SNIFFER",
-            "LASER_MICROPHONE", "DIRECTIONAL_MICROPHONE", "THERMAL_CAMERA",
+            "LASER_MICROPHONE", "LASER_LISTENING_DEVICE", "OPTICAL_MICROPHONE",
+            "LASER_SURVEILLANCE_DEVICE", "VIBRATION_MICROPHONE", "LASER_EAVESDROPPING_DEVICE",
+            "DIRECTIONAL_MICROPHONE", "THERMAL_CAMERA",
             "DRONE_SURVEILLANCE", "SIGNAL_JAMMER", "FREQUENCY_SCANNER",
             
             # Stalking devices
@@ -347,17 +349,17 @@ class ComprehensiveHarassmentDestructor:
 # Global instance
 _comprehensive_destructor = None
 
-def get_comprehensive_harassment_destructor():
-    """Get the global comprehensive harassment destructor instance"""
+def get_comprehensive_protection_shield():
+    """Get the global comprehensive protection shield instance"""
     global _comprehensive_destructor
     if _comprehensive_destructor is None:
-        _comprehensive_destructor = ComprehensiveHarassmentDestructor()
+        _comprehensive_destructor = ComprehensiveProtectionShield()
     return _comprehensive_destructor
 
 if __name__ == "__main__":
-    destructor = get_comprehensive_harassment_destructor()
+    destructor = get_comprehensive_protection_shield()
     
-    logger.critical("🚨 COMPREHENSIVE HARASSMENT DEVICE DESTRUCTOR INITIALIZED")
+    logger.critical("🚨 COMPREHENSIVE PROTECTION SHIELD INITIALIZED")
     logger.critical("💀 ALL KNOWN HARASSMENT AND STALKING DEVICES WILL BE DESTROYED")
     
     # Start continuous destruction

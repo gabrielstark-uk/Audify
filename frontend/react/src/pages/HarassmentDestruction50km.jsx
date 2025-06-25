@@ -284,7 +284,7 @@ const NetworkLabel = styled.div`
   text-align: center;
 `;
 
-function HarassmentDestruction50km() {
+function ProtectionShield50km() {
   const [systemActive, setSystemActive] = useState(true); // Default to active
   const [targets, setTargets] = useState([]);
   const [systemStats, setSystemStats] = useState({
@@ -622,4 +622,4 @@ function HarassmentDestruction50km() {
   );
 }
 
-export default HarassmentDestruction50km;
+export default ProtectionShield50km;

@@ -35,31 +35,19 @@ args = "Hardware Backend"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "24/7 Neutralization System"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Clean Backend API"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Ultra-Fast Animation Engine"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Permanent Activation Enforcer"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "20m Interference Destroyer"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Device Tampering Defender"
+args = "Destruction Reports API"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Destruction Reports API"
+args = "Unified Protection Systems"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Integrated Backend Services"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -91,52 +79,12 @@ args = "python hardware_backend_fixed.py"
 waitForPort = 5002
 
 [[workflows.workflow]]
-name = "24/7 Neutralization System"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python continuous_24_7_neutralizer.py"
-
-[[workflows.workflow]]
-name = "Clean Backend API"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python simple_unified_backend.py"
-
-[[workflows.workflow]]
-name = "Ultra-Fast Animation Engine"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python animation_latency_optimizer.py"
-
-[[workflows.workflow]]
-name = "Permanent Activation Enforcer"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python permanent_activation_enforcer.py"
-
-[[workflows.workflow]]
 name = "20m Interference Destroyer"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python precision_interference_destroyer.py"
-
-[[workflows.workflow]]
-name = "Device Tampering Defender"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python device_tampering_defender.py"
 
 [[workflows.workflow]]
 name = "Destruction Reports API"
@@ -146,6 +94,23 @@ author = "agent"
 task = "shell.exec"
 args = "python destruction_reports_api.py"
 waitForPort = 5003
+
+[[workflows.workflow]]
+name = "Unified Protection Systems"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python unified_protection_systems.py"
+
+[[workflows.workflow]]
+name = "Integrated Backend Services"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python simple_unified_backend.py & python continuous_24_7_neutralizer.py"
+waitForPort = 5001
 
 [[ports]]
 localPort = 3002

@@ -24,6 +24,8 @@ from ada_uk_phone_tracker import get_ada_uk_phone_tracker
 from integrated_safety_protocols import get_safety_system, activate_safety_protocols, get_safety_status, get_recent_safety_detections
 from real_location_service import get_location_service
 from multi_language_50km_harassment_destroyer import get_50km_destroyer
+from enhanced_ada_protection_shield import get_enhanced_ada_protection_shield
+from extreme_malware_destruction_system import get_extreme_malware_destroyer
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -40,6 +42,8 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
     safety_system = get_safety_system()
     location_service = get_location_service()
     km50_destroyer = get_50km_destroyer()
+    enhanced_ada_shield = get_enhanced_ada_protection_shield()
+    extreme_malware_destroyer = get_extreme_malware_destroyer()
     
     def do_OPTIONS(self):
         """Handle OPTIONS requests for CORS"""
@@ -202,6 +206,10 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_50km_destruction_status()
             elif path == '/api/50km-destruction/targets':
                 self.handle_50km_destruction_targets()
+            elif path == '/api/extreme-malware/status':
+                self.handle_extreme_malware_destruction()
+            elif path == '/api/ada-protection/status':
+                self.handle_ada_protection_status()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
