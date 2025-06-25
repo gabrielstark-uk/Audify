@@ -1,4 +1,4 @@
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { useEffect, useRef } from 'react';
 import quantumAnimationEngine from '../utils/AnimationEngine';
 
@@ -71,7 +71,7 @@ export const PageTitle = styled.h1`
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: ${titlePulse} 3s ease-in-out infinite;
+  animation: ${css`${titlePulse} 3s ease-in-out infinite`};
 `;
 
 // Shared subtitle
@@ -116,7 +116,7 @@ export const PulsatingCard = styled.div`
       rgba(0, 255, 255, 0.1) 50%,
       transparent 70%
     );
-    animation: ${wavePattern} 6s ease-in-out infinite;
+    animation: ${css`${wavePattern} 6s ease-in-out infinite`};
     pointer-events: none;
     z-index: 0;
   }

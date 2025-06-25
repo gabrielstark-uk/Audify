@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
+import styled, { keyframes, css } from 'styled-components';
 import { FaEye, FaBolt, FaShieldAlt, FaRadiation, FaFire, FaSatellite, FaWifi, FaBroadcastTower, FaExclamationTriangle, FaPowerOff, FaPlay, FaStop, FaCrosshairs } from 'react-icons/fa';
 import PageContainer from '../components/PageContainer';
 import PageHeader from '../components/PageHeader';
@@ -70,7 +70,7 @@ const DestructionButton = styled.button`
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  animation: ${props => props.$active ? pulseGlow : 'none'} 2s infinite;
+  animation: ${props => props.$active ? css`${pulseGlow} 2s infinite` : 'none'};
 
   &:hover {
     background: linear-gradient(135deg, #ff4444, #ff0000);
@@ -106,7 +106,7 @@ const TargetCard = styled.div`
     box-shadow: 0 10px 30px rgba(255, 0, 0, 0.2);
   }
 
-  ${props => props.$destroying && `
+  ${props => props.$destroying && css`
     animation: ${destructionPulse} 1s infinite;
     border-color: #ff0000;
     background: rgba(100, 20, 20, 0.9);
@@ -215,7 +215,7 @@ const RadarSweep = styled.div`
   height: 50%;
   background: linear-gradient(to bottom, #00ff00, transparent);
   transform-origin: bottom center;
-  animation: ${rotateRadar} 4s linear infinite;
+  animation: ${css`${rotateRadar} 4s linear infinite`};
 `;
 
 const RadarRings = styled.div`
@@ -253,7 +253,7 @@ const ThreatDot = styled.div`
   background: #ff0000;
   border-radius: 50%;
   box-shadow: 0 0 10px rgba(255, 0, 0, 0.8);
-  animation: ${pulseGlow} 2s infinite;
+  animation: ${css`${pulseGlow} 2s infinite`};
 `;
 
 const NetworkStatus = styled.div`
