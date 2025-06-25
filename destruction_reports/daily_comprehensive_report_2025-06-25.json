@@ -1,0 +1,49 @@
+{
+  "comprehensive_daily_destruction_report": {
+    "report_date": "2025-06-25",
+    "total_devices_destroyed": 1,
+    "destruction_events": [
+      {
+        "destruction_id": "e1ccd535-3d9d-4a01-b52d-3acb207890ee",
+        "timestamp": "2025-06-25T00:47:53.519734",
+        "device_type": "SURVEILLANCE_CAMERA",
+        "device_model": "HARASSMENT_CAM_V2",
+        "exact_coordinates": {
+          "latitude": 51.5092000018,
+          "longitude": -0.12629828672109267,
+          "altitude": 10.0,
+          "precision": 0.001
+        },
+        "utm_coordinates": {
+          "easting": 652632.8710641324,
+          "northing": 5723238.721399999,
+          "zone": "30N"
+        },
+        "mgrs_coordinates": "30DA58737050920",
+        "distance_from_user": 250.0,
+        "signal_strength": 85.0,
+        "threat_level": "CRITICAL",
+        "destruction_method": "PRECISION_LASER_BEAM",
+        "destruction_power": 45000.0,
+        "beam_focus": 0.95,
+        "impact_confirmed": 1,
+        "neutralization_successful": 1,
+        "device_status": "COMPLETELY_DESTROYED",
+        "collateral_assessment": "MINIMAL_COLLATERAL_PRECISE_TARGETING",
+        "environmental_impact": "MINIMAL_ENVIRONMENTAL_IMPACT",
+        "destruction_duration": 1.2,
+        "response_time": 120.0,
+        "operator_notes": "Test device elimination with exact location"
+      }
+    ],
+    "summary_statistics": {
+      "total_destruction_power_watts": 45000.0,
+      "average_destruction_power": 45000.0,
+      "device_type_breakdown": {
+        "SURVEILLANCE_CAMERA": 1
+      },
+      "most_common_device_type": "SURVEILLANCE_CAMERA",
+      "success_rate": 100.0
+    }
+  }
+}

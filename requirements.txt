@@ -35,3 +35,6 @@ twilio
 eventlet
 flask-socketio
 python-socketio
+datasetrising
+notion-client
+schedule

@@ -1,0 +1,43 @@
+{
+  "destruction_report": {
+    "report_id": "e1ccd535-3d9d-4a01-b52d-3acb207890ee",
+    "timestamp": "2025-06-25T00:47:53.519734",
+    "device_information": {
+      "type": "SURVEILLANCE_CAMERA",
+      "model": "HARASSMENT_CAM_V2",
+      "threat_level": "CRITICAL",
+      "signal_strength": 85.0
+    },
+    "precise_location": {
+      "coordinates": {
+        "latitude": 51.5092000018,
+        "longitude": -0.12629828672109267,
+        "altitude": 10.0,
+        "precision_meters": 0.001
+      },
+      "utm_coordinates": {
+        "easting": 652632.8710641324,
+        "northing": 5723238.721399999,
+        "zone": "30N"
+      },
+      "mgrs_coordinates": "30DA58737050920",
+      "distance_from_user_meters": 250.0
+    },
+    "destruction_details": {
+      "method": "PRECISION_LASER_BEAM",
+      "power_watts": 45000.0,
+      "beam_focus_coefficient": 0.95,
+      "duration_seconds": 1.2,
+      "response_time_milliseconds": 120.0
+    },
+    "destruction_results": {
+      "impact_confirmed": true,
+      "neutralization_successful": true,
+      "device_status_post_destruction": "COMPLETELY_DESTROYED",
+      "collateral_damage_assessment": "MINIMAL_COLLATERAL_PRECISE_TARGETING",
+      "environmental_impact": "MINIMAL_ENVIRONMENTAL_IMPACT"
+    },
+    "operator_notes": "Test device elimination with exact location",
+    "report_generated_at": "2025-06-25T00:47:53.538172"
+  }
+}

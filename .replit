@@ -57,6 +57,10 @@ args = "20m Interference Destroyer"
 task = "workflow.run"
 args = "Device Tampering Defender"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Destruction Reports API"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -133,6 +137,15 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python device_tampering_defender.py"
+
+[[workflows.workflow]]
+name = "Destruction Reports API"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python destruction_reports_api.py"
+waitForPort = 5003
 
 [[ports]]
 localPort = 3002

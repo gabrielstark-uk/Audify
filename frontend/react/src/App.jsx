@@ -17,6 +17,7 @@ import SatelliteTracking from './pages/SatelliteTracking';
 import LiveStreetView from './pages/LiveStreetView';
 import LaserWeaponDefense from './pages/LaserWeaponDefense';
 import HarassmentDestruction50km from './pages/HarassmentDestruction50km';
+import DestructionReports from './pages/DestructionReports';
 import PhoneTracker from './pages/PhoneTracker';
 import SecurityStatusDashboard from './pages/SecurityStatusDashboard';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -301,6 +302,7 @@ function App() {
                 <Route path="/live-street-view" element={<LiveStreetView />} />
                 <Route path="/laser-weapon-defense" element={<LaserWeaponDefense />} />
                 <Route path="/harassment-destruction-50km" element={<HarassmentDestruction50km />} />
+            <Route path="/destruction-reports" element={<DestructionReports />} />
                 <Route path="/phone-tracker" element={<PhoneTracker />} />
                 <Route path="/security-dashboard" element={<SecurityStatusDashboard />} />
               </Routes>
