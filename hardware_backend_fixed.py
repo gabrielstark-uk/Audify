@@ -194,6 +194,14 @@ class FixedWirelessThreatHandler(BaseHTTPRequestHandler):
                 self.handle_50km_harassment_destruction_activation()
             elif path == '/api/50km-harassment-destruction/execute':
                 self.handle_50km_harassment_destruction_execute()
+            elif path == '/api/50km-destruction/activate':
+                self.handle_50km_destruction_activate()
+            elif path == '/api/50km-destruction/destroy-target':
+                self.handle_50km_destruction_destroy_target()
+            elif path == '/api/50km-destruction/status':
+                self.handle_50km_destruction_status()
+            elif path == '/api/50km-destruction/targets':
+                self.handle_50km_destruction_targets()
             else:
                 self.wfile.write(json.dumps({'error': 'Not found'}).encode())
                 
