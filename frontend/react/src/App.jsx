@@ -21,6 +21,7 @@ import DestructionReports from './pages/DestructionReports';
 import OpticalHarassmentDefense from './pages/OpticalHarassmentDefense';
 import PhoneTracker from './pages/PhoneTracker';
 import SecurityStatusDashboard from './pages/SecurityStatusDashboard';
+import RFChipDetector from './pages/RFChipDetector';
 import ErrorBoundary from './components/ErrorBoundary';
 import ElectrifiedBackground from './components/ElectrifiedBackground';
 import StartupAnimation from './components/StartupAnimation';
@@ -280,6 +281,10 @@ function App() {
                       <FaCog />
                       Audio Master
                     </DropdownItem>
+                    <DropdownItem to="/rf-chip-detector" onClick={() => setDropdownOpen(false)}>
+                      <FaRadiation />
+                      RF Chip Detector
+                    </DropdownItem>
                   </DropdownMenu>
                 </DropdownContainer>
               </NavContainer>
@@ -307,6 +312,7 @@ function App() {
                 <Route path="/optical-harassment-defense" element={<OpticalHarassmentDefense />} />
                 <Route path="/phone-tracker" element={<PhoneTracker />} />
                 <Route path="/security-dashboard" element={<SecurityStatusDashboard />} />
+                <Route path="/rf-chip-detector" element={<RFChipDetector />} />
               </Routes>
             </Content>
 

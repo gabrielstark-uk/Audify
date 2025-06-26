@@ -53,6 +53,10 @@ args = "Hardware Backend API"
 task = "workflow.run"
 args = "Network-Wide Malware Destructor"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "RF Chip Detection System"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -122,6 +126,14 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python network_wide_malware_destructor.py"
+
+[[workflows.workflow]]
+name = "RF Chip Detection System"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python rf_chip_detector_deactivator.py"
 
 [[ports]]
 localPort = 3002
