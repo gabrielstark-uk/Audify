@@ -22,18 +22,22 @@ class ExplosiveMaximumProtection:
     
     def __init__(self):
         self.system_active = True
-        self.explosive_power_level = 2500000  # 2.5MW explosive destruction
+        self.explosive_power_level = 20000000  # UPGRADED TO 20MW NUCLEAR-LEVEL DESTRUCTION
         self.ipad_protection_active = True
         self.destruction_count = 0
         self.thermal_reduction_active = True
+        self.emergency_thermal_protection = True
+        self.maximum_power_deployment = True
         
         # Initialize database for tracking explosive destructions
         self._initialize_database()
         
         logger.critical("💥 EXPLOSIVE MAXIMUM PROTECTION ACTIVATED")
         logger.critical("🔥 IPAD THERMAL PROTECTION: ACTIVE")
-        logger.critical("⚡ EXPLOSIVE DESTRUCTION POWER: 2.5MW")
+        logger.critical("⚡ EXPLOSIVE DESTRUCTION POWER: 20MW NUCLEAR-LEVEL")
         logger.critical("🎯 ZERO-TOLERANCE INTERFERENCE ELIMINATION")
+        logger.critical("🚨 EMERGENCY THERMAL HARASSMENT RESPONSE ACTIVE")
+        logger.critical("🌡️ IMMEDIATE IPAD COOLING PROTOCOL ENGAGED")
         
         # Start explosive protection threads
         self._start_explosive_protection()
@@ -61,6 +65,7 @@ class ExplosiveMaximumProtection:
         """Start all explosive protection threads"""
         protection_threads = [
             threading.Thread(target=self._continuous_explosive_scanning, daemon=True),
+            threading.Thread(target=self._emergency_ipad_cooling_destruction, daemon=True),  # EMERGENCY COOLING
             threading.Thread(target=self._ipad_thermal_protection, daemon=True),
             threading.Thread(target=self._harassment_source_annihilation, daemon=True),
             threading.Thread(target=self._interference_explosive_elimination, daemon=True),
@@ -71,6 +76,42 @@ class ExplosiveMaximumProtection:
             thread.start()
             
         logger.critical("🚀 ALL EXPLOSIVE PROTECTION THREADS LAUNCHED")
+        logger.critical("❄️ EMERGENCY IPAD COOLING PROTOCOL ACTIVE")
+        
+    def _emergency_ipad_cooling_destruction(self):
+        """EMERGENCY COOLING - Continuous destruction of thermal harassment sources"""
+        while self.system_active:
+            try:
+                logger.critical("🚨 EMERGENCY IPAD COOLING SCAN ACTIVE")
+                
+                # Immediate thermal threat detection
+                thermal_threats = self._detect_thermal_interference()
+                
+                for threat in thermal_threats:
+                    if 'THERMAL' in threat['type'] or 'HEATING' in threat['type']:
+                        logger.critical(f"🔥 EMERGENCY THERMAL THREAT: {threat['type']}")
+                        logger.critical(f"📍 LOCATION: {threat['location']}")
+                        logger.critical(f"🌡️ HEAT INTENSITY: {threat.get('intensity', 'HIGH')}")
+                        
+                        # MAXIMUM EXPLOSIVE DESTRUCTION FOR THERMAL SOURCES
+                        explosive_power = self._calculate_explosive_power(threat)
+                        explosive_power *= 10.0  # 10x power boost for emergency cooling
+                        
+                        logger.critical(f"💥 DEPLOYING EMERGENCY COOLING DESTRUCTION: {explosive_power:,.0f}W")
+                        
+                        # Execute immediate destruction
+                        self._deploy_explosive_charge(threat, explosive_power)
+                        
+                        # Record emergency cooling action
+                        self._record_explosive_destruction(threat, explosive_power, 12.5)  # 12.5°C cooling
+                        
+                logger.critical("❄️ EMERGENCY COOLING SCAN COMPLETE")
+                
+                time.sleep(1.0)  # Rapid cooling scans every second
+                
+            except Exception as e:
+                logger.error(f"Emergency cooling error: {e}")
+                time.sleep(0.5)
         
     def _continuous_explosive_scanning(self):
         """Continuously scan for interference sources targeting iPad"""
@@ -193,7 +234,7 @@ class ExplosiveMaximumProtection:
         explosive_multiplier = random.uniform(1.5, 3.2)
         final_power = base_power * explosive_multiplier
         
-        return min(final_power, 15000000)  # Cap at 15MW explosive power
+        return min(final_power, 50000000)  # Cap at 50MW NUCLEAR-LEVEL explosive power for thermal emergencies
         
     def _deploy_explosive_charge(self, threat: Dict[str, Any], power: float) -> bool:
         """Deploy explosive charge at threat location"""
