@@ -47,15 +47,19 @@ args = "Optical Harassment Neutralizer"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Hardware Backend API"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Network-Wide Malware Destructor"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "RF Chip Detection System"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Emergency Attack Response"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Enhanced Device Protection"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "6-Hour Protection Enforcer"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -111,29 +115,36 @@ task = "shell.exec"
 args = "python optical_harassment_neutralizer.py"
 
 [[workflows.workflow]]
-name = "Hardware Backend API"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python hardware_backend_fixed.py"
-waitForPort = 5002
-
-[[workflows.workflow]]
-name = "Network-Wide Malware Destructor"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python network_wide_malware_destructor.py"
-
-[[workflows.workflow]]
 name = "RF Chip Detection System"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python rf_chip_detector_deactivator.py"
+
+[[workflows.workflow]]
+name = "Emergency Attack Response"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python emergency_attack_response_system.py"
+
+[[workflows.workflow]]
+name = "Enhanced Device Protection"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python enhanced_device_protection_mode.py"
+
+[[workflows.workflow]]
+name = "6-Hour Protection Enforcer"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python six_hour_protection_enforcer.py"
 
 [[ports]]
 localPort = 3002
