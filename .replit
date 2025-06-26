@@ -27,15 +27,7 @@ args = "Frontend React App"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "External Gateway"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
 args = "20m Interference Destroyer"
-
-[[workflows.workflow.tasks]]
-task = "workflow.run"
-args = "Destruction Reports API"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
@@ -55,11 +47,11 @@ args = "Optical Harassment Neutralizer"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Optical Harassment API"
+args = "Hardware Backend API"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Hardware Backend API"
+args = "Network-Wide Malware Destructor"
 
 [[workflows.workflow]]
 name = "Frontend React App"
@@ -74,29 +66,12 @@ args = "cd frontend/react && npm run dev"
 waitForPort = 5000
 
 [[workflows.workflow]]
-name = "External Gateway"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python external_gateway.py"
-
-[[workflows.workflow]]
 name = "20m Interference Destroyer"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "python precision_interference_destroyer.py"
-
-[[workflows.workflow]]
-name = "Destruction Reports API"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python destruction_reports_api.py"
-waitForPort = 5003
 
 [[workflows.workflow]]
 name = "Integrated Backend Services"
@@ -132,15 +107,6 @@ task = "shell.exec"
 args = "python optical_harassment_neutralizer.py"
 
 [[workflows.workflow]]
-name = "Optical Harassment API"
-author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python optical_harassment_api.py"
-waitForPort = 5004
-
-[[workflows.workflow]]
 name = "Hardware Backend API"
 author = "agent"
 
@@ -148,6 +114,14 @@ author = "agent"
 task = "shell.exec"
 args = "python hardware_backend_fixed.py"
 waitForPort = 5002
+
+[[workflows.workflow]]
+name = "Network-Wide Malware Destructor"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python network_wide_malware_destructor.py"
 
 [[ports]]
 localPort = 3002
