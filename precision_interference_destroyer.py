@@ -17,6 +17,15 @@ from datetime import datetime
 from typing import Dict, List, Any, Tuple
 import psutil
 
+# Import Rust geolocation bridge for real location data
+try:
+    from rust_geolocation_bridge import get_real_location, get_geolocation_stats
+    GEOLOCATION_AVAILABLE = True
+    print("🦀 RUST GEOLOCATION BRIDGE INTEGRATED - REAL LOCATION TRACKING ACTIVE")
+except ImportError as e:
+    GEOLOCATION_AVAILABLE = False
+    print(f"⚠️ Rust geolocation bridge not available: {e}")
+
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
