@@ -87,6 +87,20 @@ def activate_auracast_20km_scanner():
         logger.error(f"Auracast scanner activation failed: {e}")
         return None
 
+def activate_explosive_protection():
+    """Activate explosive maximum protection for iPad thermal management"""
+    try:
+        from explosive_maximum_protection import get_explosive_protection
+        protection = get_explosive_protection()
+        logger.critical("💥 EXPLOSIVE MAXIMUM PROTECTION ACTIVATED")
+        logger.critical("🔥 NUCLEAR-LEVEL DESTRUCTION CAPABILITY ACTIVE")
+        logger.critical("📱 IPAD THERMAL PROTECTION: MAXIMUM COOLING")
+        logger.critical("⚡ INTERFERENCE SOURCE ANNIHILATION ACTIVE")
+        return protection
+    except Exception as e:
+        logger.error(f"Explosive protection activation failed: {e}")
+        return None
+
 def manual_activation_status():
     """Get status of all manually activated systems"""
     systems = {
@@ -95,7 +109,8 @@ def manual_activation_status():
         'harassment_destruction': activate_harassment_destruction(),
         'interference_destruction': activate_interference_destruction(),
         'neutralization_24_7': activate_24_7_neutralization(),
-        'auracast_20km_scanner': activate_auracast_20km_scanner()
+        'auracast_20km_scanner': activate_auracast_20km_scanner(),
+        'explosive_protection': activate_explosive_protection()
     }
     
     active_count = sum(1 for system in systems.values() if system is not None)

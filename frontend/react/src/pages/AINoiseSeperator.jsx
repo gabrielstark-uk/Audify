@@ -231,7 +231,7 @@ const ProgressBar = styled.div`
 const ProgressFill = styled.div`
   height: 100%;
   background: linear-gradient(90deg, #FF3B30 0%, #FF9500 100%);
-  width: ${props => props.progress}%;
+  width: ${props => props.$progress}%;
   transition: width 0.3s ease;
 `;
 
@@ -629,7 +629,7 @@ const AINoiseSeperator = () => {
           <h3>{loadingStep}</h3>
           <ProgressContainer>
             <ProgressBar>
-              <ProgressFill progress={progress} />
+              <ProgressFill $progress={progress} />
             </ProgressBar>
             <div style={{ textAlign: 'right', fontSize: '0.8rem' }}>{progress}%</div>
           </ProgressContainer>

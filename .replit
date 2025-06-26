@@ -57,6 +57,10 @@ args = "Optical Harassment Neutralizer"
 task = "workflow.run"
 args = "Optical Harassment API"
 
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Hardware Backend API"
+
 [[workflows.workflow]]
 name = "Frontend React App"
 author = "agent"
@@ -135,6 +139,15 @@ author = "agent"
 task = "shell.exec"
 args = "python optical_harassment_api.py"
 waitForPort = 5004
+
+[[workflows.workflow]]
+name = "Hardware Backend API"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python hardware_backend_fixed.py"
+waitForPort = 5002
 
 [[ports]]
 localPort = 3002
