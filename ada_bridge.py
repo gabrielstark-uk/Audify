@@ -9,6 +9,7 @@ import os
 import json
 import tempfile
 import logging
+import re
 from typing import Dict, List, Any, Optional, Tuple
 from pathlib import Path
 
@@ -39,6 +40,38 @@ class ADABridge:
             logger.warning("ADA compiler not found - using Python fallback")
             return False
     
+    def _validate_module_name(self, module_name: str) -> bool:
+        """
+        Validate module name to prevent command injection attacks
+        
+        Args:
+            module_name: The module name to validate
+            
+        Returns:
+            bool: True if module name is safe, False otherwise
+        """
+        if not module_name:
+            logger.error("Module name cannot be empty")
+            return False
+            
+        if len(module_name) > 64:
+            logger.error("Module name too long (max 64 characters)")
+            return False
+        
+        # Allow only alphanumeric characters, underscores, and hyphens
+        # This prevents shell metacharacters and command injection
+        if not re.match(r'^[a-zA-Z0-9_-]+$', module_name):
+            logger.error(f"Invalid module name '{module_name}': only alphanumeric, underscore, and hyphen allowed")
+            return False
+            
+        # Prevent names that could be problematic
+        reserved_names = ['con', 'prn', 'aux', 'nul', 'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9', 'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9']
+        if module_name.lower() in reserved_names:
+            logger.error(f"Module name '{module_name}' is reserved")
+            return False
+            
+        return True
+    
     def compile_ada_security_module(self, ada_source: str, module_name: str) -> bool:
         """
         Compile ADA security module with safety-critical settings
@@ -51,6 +84,11 @@ class ADABridge:
             bool: True if compilation successful
         """
         if not self.ada_available:
+            return False
+        
+        # Validate module name to prevent command injection
+        if not self._validate_module_name(module_name):
+            logger.error("Security: Module name validation failed - compilation aborted")
             return False
             
         try:
