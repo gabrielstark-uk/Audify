@@ -64,7 +64,8 @@ def activate_interference_destruction():
 
 def activate_24_7_neutralization():
     """Activate 24/7 quantum neutralization"""
-    try:
+def activate_24_7_neutralization():
+       try:
         from continuous_24_7_neutralizer import get_continuous_neutralizer
         neutralizer = get_continuous_neutralizer()
         logger.critical("🌊 24/7 QUANTUM NEUTRALIZATION ACTIVATED")
