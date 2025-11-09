@@ -1,6 +1,4 @@
 import numpy as np
-import librosa
-import torch
 import logging
 from scipy import signal
 
@@ -9,14 +7,12 @@ logger = logging.getLogger(__name__)
 
 class SoundAnalyzer:
     """
-    Advanced sound analysis class with military-grade capabilities for detecting
-    specific transmission types, age-related patterns, and other classified signals.
+    Simplified sound analysis class (stub mode).
     """
     
     def __init__(self):
         """Initialize the sound analyzer."""
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        logger.info(f"SoundAnalyzer initialized using device: {self.device}")
+        logger.info(f"SoundAnalyzer initialized (stub mode)")
         
         # Initialize detection thresholds
         self.sound_cannon_threshold = 0.75

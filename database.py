@@ -37,3 +37,55 @@ def update_noise_component_volume(component_id, volume, is_active):
 def get_all_audio_files():
     """Get all audio files"""
     return []
+
+def save_preset(name, params):
+    """Save preset"""
+    return 1
+
+def get_preset(preset_id):
+    """Get preset by ID"""
+    return None
+
+def get_preset_by_id(preset_id):
+    """Get preset by ID (alias)"""
+    return None
+
+def get_presets_by_type(preset_type):
+    """Get presets by type"""
+    return []
+
+def get_default_preset():
+    """Get default preset"""
+    return None
+
+def get_all_presets():
+    """Get all presets"""
+    return []
+
+def update_preset(preset_id, name, params):
+    """Update preset"""
+    return True
+
+def delete_preset(preset_id):
+    """Delete preset"""
+    return True
+
+def save_speaker(name, audio_sample):
+    """Save speaker"""
+    return 1
+
+def get_speaker(speaker_id):
+    """Get speaker by ID"""
+    return None
+
+def get_all_speakers():
+    """Get all speakers"""
+    return []
+
+def update_speaker(speaker_id, name):
+    """Update speaker"""
+    return True
+
+def delete_speaker(speaker_id):
+    """Delete speaker"""
+    return True
